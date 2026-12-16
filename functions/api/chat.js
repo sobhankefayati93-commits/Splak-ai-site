@@ -14,7 +14,7 @@ export async function onRequestPost({ request, env }) {
   const json = (data, status = 200) =>
     new Response(JSON.stringify(data), { status, headers });
 
-  if (!env.GROQ_API_KEY) {
+  const apiKey = env.GROQ_API_KEY || env.grogapi;\n  if (!apiKey) {
     return json({
       error: "Falcon's AI connection is not configured yet. Add GROQ_API_KEY to the Cloudflare Pages environment variables."
     }, 503);
@@ -46,7 +46,7 @@ export async function onRequestPost({ request, env }) {
     const upstream = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
       headers: {
-        "Authorization": `Bearer ${env.GROQ_API_KEY}`,
+        "Authorization": `Bearer ${apiKey}`,
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
