@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090713">
+<meta name="description" content="Splack Falcon — an intelligent AI conversation companion.">
+<title>Splack Falcon — General AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#090713;--panel:#110d1d;--panel2:#191329;--line:#302441;--text:#f7f3ff;--muted:#a99dbb;--purple:#b68aff;--cyan:#68e5ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#7542a52c,transparent 48%),var(--bg);color:var(--text);font-family:Inter,Vazirmatn,sans-serif;min-height:100vh}body[dir=rtl]{font-family:Vazirmatn,Inter,sans-serif}button,textarea{font:inherit}button{cursor:pointer}.app{min-height:100vh;display:flex;flex-direction:column}.topbar{height:70px;border-bottom:1px solid #ffffff12;background:#090713e8;backdrop-filter:blur(16px);display:flex;align-items:center;justify-content:space-between;padding:0 24px;position:sticky;top:0;z-index:5}.brand{display:flex;align-items:center;gap:11px;color:white;text-decoration:none;font-weight:800;letter-spacing:-.6px}.brand-mark{width:37px;height:37px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(140deg,#c59bff,#7540bb);box-shadow:0 0 25px #9c64e64d;font-size:21px}.brand small{display:block;color:#9e91b1;font-size:10px;font-weight:500;letter-spacing:1.6px;margin-top:2px}.top-actions{display:flex;gap:9px;align-items:center}.top-btn{border:1px solid var(--line);border-radius:11px;background:#171124;color:#ded3ec;padding:9px 13px;font-size:12px}.top-btn:hover{border-color:var(--purple)}.layout{width:min(980px,calc(100% - 28px));margin:0 auto;flex:1;display:flex;flex-direction:column}.welcome{text-align:center;padding:56px 10px 24px}.orb{width:76px;height:76px;margin:0 auto 18px;border-radius:25px;display:grid;place-items:center;font-size:39px;background:linear-gradient(145deg,#2c1e43,#151021);border:1px solid #76549b;box-shadow:0 0 55px #9c64e633}.welcome h1{font-size:clamp(29px,5vw,43px);margin:0 0 10px;letter-spacing:-1.5px}.welcome h1 span{background:linear-gradient(90deg,#f0e5ff,#bd91ff,#75e4ff);background-clip:text;color:transparent}.welcome p{color:var(--muted);font-size:13px;line-height:1.9;margin:0}.suggestions{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;max-width:660px;margin:26px auto 0}.suggestion{background:#151020;border:1px solid var(--line);border-radius:14px;padding:13px 15px;text-align:start;color:#d9cce9;font-size:12px;line-height:1.7}.suggestion:hover{border-color:#9c70d0;background:#1d1530}.chat{flex:1;display:flex;flex-direction:column;gap:18px;padding:12px 0 24px}.message{display:flex;gap:11px;align-items:flex-start;max-width:88%;animation:appear .2s ease}.message.user{align-self:flex-end;flex-direction:row-reverse}.avatar{width:31px;height:31px;flex:0 0 31px;border-radius:10px;display:grid;place-items:center;background:#241a35;border:1px solid #4a3761;font-size:15px}.message.user .avatar{background:#243247;border-color:#38536c}.bubble{padding:13px 16px;border:1px solid var(--line);border-radius:4px 16px 16px 16px;background:#151020;color:#eee7f7;font-size:13px;line-height:1.95;white-space:pre-wrap;overflow-wrap:anywhere}.message.user .bubble{background:#29203a;border-color:#4b3b60;border-radius:16px 4px 16px 16px}.message[dir=rtl]{font-family:Vazirmatn,Inter,sans-serif}.typing{display:flex;gap:5px;padding:6px 2px}.typing i{width:6px;height:6px;border-radius:50%;background:#c2a0ed;animation:pulse 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}@keyframes pulse{0%,60%,100%{opacity:.3;transform:translateY(0)}30%{opacity:1;transform:translateY(-4px)}}@keyframes appear{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}.composer-wrap{position:sticky;bottom:0;padding:16px 0 20px;background:linear-gradient(transparent,var(--bg) 18%)}.composer{display:flex;align-items:flex-end;gap:10px;padding:10px 11px 10px 15px;border:1px solid #594373;border-radius:19px;background:#151020;box-shadow:0 14px 45px #0006}.composer:focus-within{border-color:#b68aff;box-shadow:0 0 0 3px #b68aff18,0 14px 45px #0006}.composer textarea{flex:1;resize:none;max-height:180px;min-height:28px;border:0;outline:0;background:transparent;color:white;font-size:13px;line-height:1.8;padding:4px 0}.composer textarea::placeholder{color:#8e829f}.send{width:39px;height:39px;border:0;border-radius:12px;background:linear-gradient(140deg,#c19aff,#8651ce);color:white;font-size:19px;font-weight:800;box-shadow:0 5px 20px #9b64d34a}.send:disabled{opacity:.4;cursor:not-allowed}.hint{text-align:center;color:#756b83;font-size:10px;margin-top:10px}.error{color:#ffc0c0;border-color:#75414b}.hidden{display:none!important}.back{color:#bda4dc;text-decoration:none;font-size:12px}.back:hover{color:white}body[dir=rtl] .bubble{font-family:Vazirmatn,Inter,sans-serif}body[dir=rtl] .message{flex-direction:row}body[dir=rtl] .message.user{flex-direction:row-reverse}body[dir=rtl] .bubble{border-radius:16px 4px 16px 16px}body[dir=rtl] .message.user .bubble{border-radius:4px 16px 16px 16px}
+@media(max-width:600px){.topbar{padding:0 14px;height:62px}.top-btn{padding:8px 10px}.welcome{padding-top:38px}.suggestions{grid-template-columns:1fr}.message{max-width:96%}.layout{width:calc(100% - 22px)}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+<a class="brand" href="index.html"><span class="brand-mark">🦅</span><span>Splack Falcon<small>GENERAL AI</small></span></a>
+<div class="top-actions"><button class="top-btn" id="langBtn" type="button">فارسی</button><button class="top-btn" id="newChat" type="button">＋ New chat</button><a class="back" href="index.html" id="backLink">Splack home ↗</a></div>
+</header>
+<main class="layout">
+<section class="welcome" id="welcome">
+<div class="orb">🦅</div>
+<h1><span id="welcomeTitle">Hello, I'm Falcon.</span></h1>
+<p id="welcomeSub">Ask a question, explore an idea, or learn something new.<br>I'll reply in the language you use.</p>
+<div class="suggestions" id="suggestions">
+<button class="suggestion" type="button">Explain artificial intelligence in simple words.</button>
+<button class="suggestion" type="button">Help me build my first website.</button>
+<button class="suggestion">هوش مصنوعی را ساده و با مثال توضیح بده.</button>
+<button class="suggestion">برای یادگیری برنامه‌نویسی یک برنامه پیشنهاد بده.</button>
+</div>
+</section>
+<section class="chat hidden" id="chat" aria-live="polite"></section>
+<div class="composer-wrap">
+<form class="composer" id="form">
+<textarea id="prompt" rows="1" maxlength="6000" placeholder="Message Falcon..." aria-label="Message Falcon"></textarea>
+<button class="send" id="send" type="submit" aria-label="Send message">↑</button>
+</form>
+<div class="hint" id="hint">Falcon can make mistakes. Check important information.</div>
+</div>
+</main>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let lang="en",messages=[],busy=false;
+const copy={
+en:{newChat:"＋ New chat",home:"Splack home ↗",title:"Hello, I'm Falcon.",sub:"Ask a question, explore an idea, or learn something new.<br>I'll reply in the language you use.",placeholder:"Message Falcon...",hint:"Falcon can make mistakes. Check important information.",working:"Falcon is thinking...",error:"Falcon couldn't answer. Please try again.",empty:"Please write a message first.",network:"I couldn't connect to Falcon. Check your internet connection and try again."},
+fa:{newChat:"＋ گفتگوی جدید",home:"صفحه اصلی اسپلک ↗",title:"سلام! من فالکون هستم.",sub:"سؤالت را بپرس، یک ایده را بررسی کن یا چیز تازه‌ای یاد بگیر.<br>من به همان زبانی پاسخ می‌دهم که با آن صحبت می‌کنی.",placeholder:"پیامت را برای فالکون بنویس...",hint:"فالکون ممکن است اشتباه کند؛ اطلاعات مهم را بررسی کن.",working:"فالکون در حال فکر کردن است...",error:"فالکون نتوانست پاسخ بدهد. دوباره تلاش کن.",empty:"اول یک پیام بنویس.",network:"ارتباط با فالکون برقرار نشد. اینترنت را بررسی کن و دوباره تلاش کن."}
+};
+function setLang(next){lang=next;document.documentElement.lang=lang;document.documentElement.dir=lang==="fa"?"rtl":"ltr";document.body.dir=document.documentElement.dir;$("langBtn").textContent=lang==="en"?"فارسی":"English";$("newChat").textContent=copy[lang].newChat;$("backLink").textContent=copy[lang].home;$("welcomeTitle").textContent=copy[lang].title;$("welcomeSub").innerHTML=copy[lang].sub;$("prompt").placeholder=copy[lang].placeholder;$("hint").textContent=copy[lang].hint}
+function addMessage(role,content){const row=document.createElement("div");row.className="message "+role;const rtl=/[\u0590-\u08FF]/.test(content);row.dir=rtl?"rtl":"ltr";const avatar=document.createElement("div");avatar.className="avatar";avatar.textContent=role==="user"?"●":"🦅";const bubble=document.createElement("div");bubble.className="bubble";bubble.textContent=content;row.append(avatar,bubble);$("chat").append(row);row.scrollIntoView({block:"nearest",behavior:"smooth"});return row}
+function showChat(){ $("welcome").classList.add("hidden");$("chat").classList.remove("hidden")}
+function setBusy(value){busy=value;$("send").disabled=value;$("prompt").disabled=value}
+async function sendMessage(text){text=text.trim();if(!text||busy)return;showChat();messages.push({role:"user",content:text});addMessage("user",text);$("prompt").value="";$("prompt").style.height="auto";setBusy(true);const wait=addMessage("assistant","");wait.querySelector(".bubble").innerHTML='<span class="typing"><i></i><i></i><i></i></span><span class="sr-only">'+copy[lang].working+'</span>';
+try{const response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:messages.slice(-16)})});let data={};try{data=await response.json()}catch{}if(!response.ok)throw new Error(data.error||copy[lang].error);const answer=String(data.reply||"").trim();if(!answer)throw new Error(copy[lang].error);wait.querySelector(".bubble").textContent=answer;wait.dir=/[\u0590-\u08FF]/.test(answer)?"rtl":"ltr";messages.push({role:"assistant",content:answer})}
+catch(err){wait.querySelector(".bubble").textContent=err.message==="Failed to fetch"?copy[lang].network:err.message;wait.querySelector(".bubble").classList.add("error")}
+finally{setBusy(false);$("prompt").focus()}}
+$("form").addEventListener("submit",e=>{e.preventDefault();sendMessage($("prompt").value)});
+$("prompt").addEventListener("input",()=>{$("prompt").style.height="auto";$("prompt").style.height=Math.min($("prompt").scrollHeight,180)+"px"});
+$("prompt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("form").requestSubmit()}});
+$("langBtn").addEventListener("click",()=>setLang(lang==="en"?"fa":"en"));
+$("newChat").addEventListener("click",()=>{messages=[];$("chat").innerHTML="";$("chat").classList.add("hidden");$("welcome").classList.remove("hidden");$("prompt").value="";$("prompt").focus()});
+$("suggestions").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>sendMessage(b.textContent)));
+setLang("en");
+</script>
+</body>
+</html>
