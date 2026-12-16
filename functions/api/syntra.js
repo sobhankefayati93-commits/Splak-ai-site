@@ -26,7 +26,7 @@ export async function onRequestPost({ request, env }) {
         model:"openai/gpt-oss-120b",
         messages:[
           {role:"system",content:SYSTEM_PROMPT},
-          {role:"user",content:"REQUEST TYPE: "+kind+"\nUSER REQUEST:\n"+body.task.trim()+"\nReturn the required JSON object only."}
+          {role:"user",content:"RECENT CHAT CONTEXT:\n"+context.map(m=>m.role.toUpperCase()+": "+m.content).join("\n")+"\n\nCURRENT REQUEST TYPE: "+kind+"\nUSER REQUEST:\n"+body.task.trim()+"\nReturn the required JSON object only."}
         ],
         response_format:{type:"json_object"},
         max_completion_tokens:10000,
