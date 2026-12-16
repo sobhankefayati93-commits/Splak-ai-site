@@ -51,7 +51,7 @@ export async function onRequestPost({ request, env }) {
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        model: env.GROQ_MODEL || "llama-3.3-70b-versatile",
+        model: env.GROQ_MODEL || "openai/gpt-oss-120b",
         messages,
         max_completion_tokens: 1200,
         temperature: 0.7
@@ -68,7 +68,7 @@ export async function onRequestPost({ request, env }) {
     if (typeof reply !== "string" || !reply.trim()) {
       return json({ error: "The AI provider returned an empty answer. Please try again." }, 502);
     }
-    return json({ reply: reply.trim(), model: result.model || env.GROQ_MODEL || "llama-3.3-70b-versatile" });
+    return json({ reply: reply.trim(), model: result.model || env.GROQ_MODEL || "openai/gpt-oss-120b" });
   } catch (error) {
     console.error("Falcon request failed", error);
     return json({ error: "Falcon could not reach its AI provider. Please try again." }, 502);
