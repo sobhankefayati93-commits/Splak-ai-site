@@ -38,10 +38,10 @@
 </header>
 <main class="layout">
 <div class="model-picker" aria-label="Choose an AI model">
- <div class="model-picker-heading"><span data-en="CHOOSE YOUR MODEL" data-fa="انتخاب مدل هوش مصنوعی">انتخاب مدل هوش مصنوعی</span><span class="model-note" data-en="Only Falcon is available right now" data-fa="فعلاً فقط فالکن فعال است">فعلاً فقط فالکن فعال است</span></div>
+ <div class="model-picker-heading"><span data-en="CHOOSE YOUR MODEL" data-fa="انتخاب مدل هوش مصنوعی">انتخاب مدل هوش مصنوعی</span><span class="model-note" data-en="Choose one of the four Splak products" data-fa="یکی از چهار محصول اسپلک را انتخاب کن">یکی از چهار محصول اسپلک را انتخاب کن</span></div>
  <div class="model-grid">
   <button class="model-option selected" type="button" data-model="falcon"><span class="model-symbol">🦅</span><span class="model-name">Splak Falcon</span><span class="model-state ready" data-en="Ready" data-fa="فعال">فعال</span></button>
-  <button class="model-option" type="button" data-model="syntra"><span class="model-symbol">⌘</span><span class="model-name">Splak Syntra</span><span class="model-state" data-en="In development" data-fa="در حال توسعه">در حال توسعه</span></button>
+  <button class="model-option" type="button" data-model="syntra"><span class="model-symbol">⌘</span><span class="model-name">Splak Syntra</span><span class="model-state ready" data-en="Ready" data-fa="فعال">فعال</span></button>
   <button class="model-option" type="button" data-model="pixora"><span class="model-symbol">🎨</span><span class="model-name">Splak Pixora</span><span class="model-state" data-en="In development" data-fa="در حال توسعه">در حال توسعه</span></button>
   <button class="model-option" type="button" data-model="gmi"><span class="model-symbol">🎬</span><span class="model-name">Splak GMI</span><span class="model-state" data-en="In development" data-fa="در حال توسعه">در حال توسعه</span></button>
  </div><div class="model-toast" id="modelToast" role="status" aria-live="polite"></div>
@@ -143,7 +143,7 @@ $("historySearch").addEventListener("input",renderHistory);
 $("collapseSidebar").addEventListener("click",()=>{if(window.innerWidth<=600){$("app").classList.remove("sidebar-open")}else{$("app").classList.add("sidebar-collapsed")}});
 $("openSidebar").addEventListener("click",()=>{if(window.innerWidth<=600){$("app").classList.add("sidebar-open")}else{$("app").classList.remove("sidebar-collapsed")}});
 $("sidebarOverlay").addEventListener("click",()=> $("app").classList.remove("sidebar-open"));
-document.querySelectorAll(".model-option").forEach(button=>button.addEventListener("click",()=>{if(button.dataset.model!=="falcon"){showModelNotice();return}document.querySelectorAll(".model-option").forEach(x=>x.classList.toggle("selected",x===button));$("modelToast").textContent=lang==="fa"?"مدل فعال: اسپلک فالکن":"Active model: Splak Falcon";}));
+document.querySelectorAll(".model-option").forEach(button=>button.addEventListener("click",()=>{if(button.dataset.model==="syntra"){window.location.href="syntra.html";return}if(button.dataset.model!=="falcon"){showModelNotice();return}document.querySelectorAll(".model-option").forEach(x=>x.classList.toggle("selected",x===button));$("modelToast").textContent=lang==="fa"?"اسپلک فالکن فعال است":"Splak Falcon is active";}));
 
 $("suggestions").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>sendMessage(b.textContent)));
 setLang("en");loadHistory();
