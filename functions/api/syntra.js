@@ -22,7 +22,7 @@ export async function onRequestPost({ request, env }) {
       method:"POST",
       headers:{"Authorization":"Bearer "+apiKey,"Content-Type":"application/json"},
       body:JSON.stringify({
-        model:env.GROQ_MODEL || "openai/gpt-oss-120b",
+        model:"openai/gpt-oss-120b",
         messages:[
           {role:"system",content:SYSTEM_PROMPT},
           {role:"user",content:"REQUEST TYPE: "+kind+"\nUSER REQUEST:\n"+body.task.trim()+"\nReturn the required JSON object only."}
