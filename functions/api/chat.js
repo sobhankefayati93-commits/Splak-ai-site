@@ -14,7 +14,8 @@ export async function onRequestPost({ request, env }) {
   const json = (data, status = 200) =>
     new Response(JSON.stringify(data), { status, headers });
 
-  const apiKey = env.GROQ_API_KEY || env.grogapi;\n  if (!apiKey) {
+  const apiKey = env.GROQ_API_KEY || env.grogapi;
+  if (!apiKey) {
     return json({
       error: "Falcon's AI connection is not configured yet. Add GROQ_API_KEY to the Cloudflare Pages environment variables."
     }, 503);
