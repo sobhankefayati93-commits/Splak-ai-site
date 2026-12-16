@@ -15,7 +15,8 @@ export async function onRequestPost({ request, env }) {
   if (!apiKey) return json({error:"اتصال هوش مصنوعی در تنظیمات سرور کامل نشده است."},503);
   let body;
   try { body = await request.json(); } catch { return json({error:"درخواست نامعتبر است."},400); }
-  if (typeof body.task !== "string" || !body.task.trim() || body.task.length > 12000) return json({error:"توضیح پروژه خالی یا بیش از حد طولانی است."},400);\n  const context = Array.isArray(body.messages) ? body.messages.slice(-14).filter(m => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string" && m.content.length <= 6000).map(m => ({role:m.role,content:m.content})) : [];
+  if (typeof body.task !== "string" || !body.task.trim() || body.task.length > 12000) return json({error:"توضیح پروژه خالی یا بیش از حد طولانی است."},400);
+  const context = Array.isArray(body.messages) ? body.messages.slice(-14).filter(m => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string" && m.content.length <= 6000).map(m => ({role:m.role,content:m.content})) : [];
   const kind = ["project","single","debug","explain"].includes(body.kind) ? body.kind : "project";
   try {
     const upstream = await fetch("https://api.groq.com/openai/v1/chat/completions",{
