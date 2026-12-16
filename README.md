@@ -1,22 +1,26 @@
-# Splack AI Site
+# Splak AI
 
-وب‌سایت معرفی Splack و صفحه گفتگوی Splack Falcon؛ نسخه استاتیک HTML/CSS/JavaScript برای انتشار روی Cloudflare Pages.
+وب‌سایت خانواده محصولات هوش مصنوعی اسپلک؛ شامل Falcon، Syntra، Pixora و GMI. این پروژه با HTML، CSS و JavaScript ساخته شده و روی Cloudflare Pages اجرا می‌شود.
 
-## فایل‌ها
-- `index.html`: صفحه اصلی معرفی Splack
-- `falcon.html`: رابط گفتگوی فارسی و انگلیسی Falcon
-- `functions/api/chat.js`: API امن گفتگوی Falcon در Cloudflare Pages Functions
-- `assets/splack-core.svg`: هویت تصویری اصلی Splack
+## محصولات
+- **Splak Falcon** — دستیار هوش مصنوعی عمومی؛ رابط در `falcon.html`.
+- **Splak Syntra** — دستیار برنامه‌نویسی برای نوشتن و اصلاح کد، ساخت پروژه و آماده‌سازی فایل‌های قابل پیش‌نمایش و دانلود؛ رابط در `syntra.html`.
+- **Splak Pixora** — محصول ساخت تصویر.
+- **Splak GMI** — محصول ساخت ویدئو.
 
-## راه‌اندازی اتصال هوش مصنوعی Falcon
-در تنظیمات پروژه Cloudflare Pages، بخش **Settings → Variables and Secrets**، کلید Groq را به‌صورت Secret اضافه کن:
-- نام پیشنهادی: `GROQ_API_KEY`
-- مقدار: کلید خصوصی Groq خودت
+## مسیرهای سرور
+- `functions/api/chat.js` — API گفت‌وگوی Falcon.
+- `functions/api/syntra.js` — API برنامه‌نویسی و تولید فایل Syntra.
+- رابط Syntra از مسیر `/api/syntra` درخواست می‌فرستد.
 
-برای انتخاب مدل، می‌توانی متغیر `GROQ_MODEL` را هم اضافه کنی. مقدار پیش‌فرض فعلی `openai/gpt-oss-120b` است. کلید API فقط در سمت سرور استفاده می‌شود و نباید داخل HTML یا JavaScript مرورگر قرار بگیرد.
+## اتصال امن هوش مصنوعی
+در Cloudflare Pages از مسیر **Settings → Variables and Secrets**، کلید Groq را به‌صورت Secret با نام `GROQ_API_KEY` ثبت کن. اگر کلید قبلاً با نام `grogapi` ثبت شده باشد، توابع سرور آن نام را هم می‌پذیرند.
 
-سپس پروژه را دوباره Deploy کن. صفحه چت: `/falcon.html` و مسیر API: `/api/chat`.
+کلید API فقط در سمت سرور استفاده می‌شود و نباید در فایل‌های HTML یا JavaScript مرورگر قرار بگیرد. Falcon و Syntra از اتصال امن سمت سرور استفاده می‌کنند.
 
-اگر قبلاً Secret را با نام `grogapi` ساخته‌ای، تابع سرور آن نام را هم می‌پذیرد.
+## انتشار
+پس از Push شدن تغییرات به شاخه اصلی GitHub، Cloudflare Pages باید نسخه جدید را Deploy کند. صفحه‌های محصول:
+- `/falcon.html`
+- `/syntra.html`
 
 سازنده: سبحان کفایتی
