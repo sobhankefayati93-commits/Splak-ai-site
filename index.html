@@ -218,7 +218,7 @@ textarea::placeholder{color:var(--muted)}
    Response: JSON { text?: string, media?: [{type:"image"|"video", url:string}] } */
 const CONFIG = {
   apiEndpoint: "/api/chat",
-  maxFileMB: 20,
+  maxFileMB: 8,
   storageKey: "splak.chats.v1"
 };
 
@@ -289,6 +289,7 @@ function applyLang(){
 function renderFamily(){
   el.fam.innerHTML = MKEYS.map(k=>`<button type="button" class="fm ${selectedModel===k?"active":""}" data-model="${k}" style="--c:${MODELS[k].c}" title="${t(k)[1]}">${ICONS[k]}<b>${t(k)[0].replace("Splak ","")}</b></button>`).join("");
   document.documentElement.dataset.model = selectedModel;
+  el.file.accept = MODELS[selectedModel].accept;
 }
 function renderHistory(){
   const heading=$("#sideTitle");
@@ -335,6 +336,13 @@ function updateSend(){ el.send.disabled = busy || (!el.inp.value.trim() && !pend
 function newChat(){ sideView="chats"; activeId=null; pending=[]; renderAtt(); renderHistory(); renderChat(); closeSide(); el.inp.focus() }
 function addFiles(list){
   for(const f of list){
+    if(f.type.startsWith("image/")){
+      if(selectedModel!=="falcon"){alert(lang==="fa"?"برای تشخیص تصویر، ابتدا Splak Falcon را انتخاب کن.":"Choose Splak Falcon to analyze images.");continue}
+      if(!["image/jpeg","image/png","image/webp"].includes(f.type)){alert(lang==="fa"?"فقط تصویر JPG، PNG یا WEBP پشتیبانی می‌شود.":"Only JPG, PNG, or WEBP images are supported.");continue}
+      const count=pending.filter(x=>x.type.startsWith("image/")).length;
+      const total=pending.filter(x=>x.type.startsWith("image/")).reduce((n,x)=>n+x.size,0);
+      if(count>=3||total+f.size>15*1048576){alert(lang==="fa"?"حداکثر ۳ تصویر و مجموعاً ۱۵ مگابایت مجاز است.":"Up to 3 images and 15 MB total are allowed.");continue}
+    }
     if(f.size>CONFIG.maxFileMB*1048576){alert(t("big")+" "+f.name+" (>"+CONFIG.maxFileMB+" MB)");continue}
     pending.push(f);
   } renderAtt();
