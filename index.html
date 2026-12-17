@@ -303,7 +303,7 @@ function renderLibrary(){
 }
 function addGeneratedFiles(text){
   const extMap={html:"html",htm:"html",css:"css",javascript:"js",js:"js",typescript:"ts",ts:"ts",python:"py",py:"py",json:"json",sql:"sql",xml:"xml",bash:"sh",sh:"sh",markdown:"md",md:"md",java:"java",cpp:"cpp",c:"c",text:"txt",txt:"txt"};
-  const blocks=[...text.matchAll(/```([a-zA-Z0-9_+-]*)\\s*\\n([\\s\\S]*?)```/g)];
+  const blocks=[...text.matchAll(/```([a-zA-Z0-9_+-]*)\s*\n([\s\S]*?)```/g)];
   for(const match of blocks){const language=(match[1]||"text").toLowerCase();const content=match[2].trim();if(!content)continue;
     const ext=extMap[language]||"txt";const id=uid();library.push({id,name:"splak-"+id+"."+ext,language,content,createdAt:Date.now()});}
   if(blocks.length){library=library.slice(-100);save("splak.library.v1",library);if(sideView==="library")renderLibrary();}
@@ -384,7 +384,7 @@ function closeSide(){ el.app.classList.remove("open") }
 
 el.fam.onclick = e=>{const b=e.target.closest("[data-model]");if(!b)return;selectedModel=b.dataset.model;renderFamily();renderChat();};
 $("#newChat").onclick = newChat;
-$("#libraryBtn").onclick = ()=>{sideView=sideView==="library"?"chats":"library";renderHistory();closeSide();};
+$("#libraryBtn").onclick = ()=>{sideView=sideView==="library"?"chats":"library";renderHistory();};
 $("#menuBtn").onclick = ()=>el.app.classList.add("open");
 $("#scrim").onclick = closeSide;
 el.hist.onclick = e=>{
