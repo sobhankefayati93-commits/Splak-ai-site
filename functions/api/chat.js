@@ -44,7 +44,7 @@ export async function onRequestPost({request,env}) {
       if(modelKey!=="falcon") return json({error:"تشخیص تصویر در حال حاضر فقط در Splak Falcon فعال است."},415);
       if(!["image/jpeg","image/png","image/webp"].includes(file.type)) return json({error:"فرمت تصویر پشتیبانی نمی‌شود؛ از JPG، PNG یا WEBP استفاده کن."},415);
       imageCount++; imageTotal+=file.size;
-      if(imageCount>3||file.size>8*1024*1024||imageTotal>15*1024*1024) return json({error:"حداکثر ۳ تصویر؛ هر تصویر تا ۸ مگابایت و مجموع تصاویر تا ۱۵ مگابایت مجاز است."},413);
+      if(imageCount>3||file.size>8*1024*1024||imageTotal>10*1024*1024) return json({error:"حداکثر ۳ تصویر؛ هر تصویر تا ۸ مگابایت و مجموع تصاویر تا ۱۰ مگابایت مجاز است."},413);
       const bytes=new Uint8Array(await file.arrayBuffer());
       let binary="";
       for(let i=0;i<bytes.length;i+=0x8000) binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));
