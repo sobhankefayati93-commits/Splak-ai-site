@@ -15,7 +15,7 @@ const json = (data,status=200)=>new Response(JSON.stringify(data),{status,header
 const TEXT_EXTENSIONS = new Set(["txt","md","json","js","ts","jsx","tsx","py","html","css","csv","xml","yaml","yml","sql","log","sh","java","c","h","cpp","hpp","go","rs","php"]);
 
 export async function onRequestPost({request,env}) {
-  const apiKey = env["SPLAK-API"] || env.SPLAK_API;
+  const apiKey = env.SPLAK3nv;
   if(!apiKey) return json({error:"کلید API تنظیم نشده است. در Cloudflare یک Secret با نام SPLAK-API بساز و کلید GroqCloud را در آن قرار بده."},503);
 
   let form;
