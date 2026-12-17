@@ -29,7 +29,9 @@ export async function onRequestPost({ request, env }) {
           {role:"user",content:"RECENT CHAT CONTEXT:\n"+context.map(m=>m.role.toUpperCase()+": "+m.content).join("\n")+"\n\nCURRENT REQUEST TYPE: "+kind+"\nUSER REQUEST:\n"+body.task.trim()+"\nReturn the required JSON object only."}
         ],
         response_format:{type:"json_object"},
-        max_completion_tokens:10000,
+        reasoning_effort:"high",
+        reasoning_format:"hidden",
+        max_completion_tokens:16000,
         temperature:0.2
       })
     });
