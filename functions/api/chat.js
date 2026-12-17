@@ -85,7 +85,7 @@ export async function onRequestPost({ request, env }) {
     if (file.size > 5 * 1024 * 1024 || totalBytes > 10 * 1024 * 1024) {
       return json({ error: "حجم هر فایل باید کمتر از ۵ مگابایت و مجموع فایل‌ها کمتر از ۱۰ مگابایت باشد." }, 413);
     }
-    const name = file.name.replace(/[\\r\\n]/g, "_").slice(0, 120);
+    const name = file.name.replace(/[\r\n]/g, "_").slice(0, 120);
     const ext = name.includes(".") ? name.split(".").pop().toLowerCase() : "";
     const mime = file.type || "application/octet-stream";
 
