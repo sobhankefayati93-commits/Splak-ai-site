@@ -16,7 +16,7 @@ const TEXT_EXTENSIONS = new Set(["txt","md","json","js","ts","jsx","tsx","py","h
 
 export async function onRequestPost({request,env}) {
   const apiKey = env.SPLAK3nv;
-  if(!apiKey) return json({error:"کلید API تنظیم نشده است. در Cloudflare یک Secret با نام SPLAK-API بساز و کلید GroqCloud را در آن قرار بده."},503);
+  if(!apiKey) return json({error:"کلید API تنظیم نشده است. در Cloudflare یک Secret با نام SPLAK3nv بساز و کلید GroqCloud را در آن قرار بده."},503);
 
   let form;
   try { form=await request.formData(); } catch { return json({error:"درخواست ارسالی معتبر نیست."},400); }
@@ -60,7 +60,7 @@ export async function onRequestPost({request,env}) {
     const result=await upstream.json().catch(()=>({}));
     if(!upstream.ok){
       console.error("Groq API error",upstream.status,result?.error?.message||"unknown");
-      const message=upstream.status===401?"کلید GroqCloud نامعتبر است؛ مقدار Secret با نام SPLAK-API را بررسی کن."
+      const message=upstream.status===401?"کلید GroqCloud نامعتبر است؛ مقدار Secret با نام SPLAK3nv را بررسی کن."
         :upstream.status===429?"محدودیت درخواست یا اعتبار GroqCloud اجازهٔ پاسخ نمی‌دهد."
         :upstream.status===404?"مدل در GroqCloud پیدا نشد؛ نام مدل را بررسی کن."
         :"GroqCloud نتوانست درخواست را پردازش کند. کمی بعد دوباره تلاش کن.";
