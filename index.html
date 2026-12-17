@@ -341,7 +341,7 @@ function addFiles(list){
       if(!["image/jpeg","image/png","image/webp"].includes(f.type)){alert(lang==="fa"?"فقط تصویر JPG، PNG یا WEBP پشتیبانی می‌شود.":"Only JPG, PNG, or WEBP images are supported.");continue}
       const count=pending.filter(x=>x.type.startsWith("image/")).length;
       const total=pending.filter(x=>x.type.startsWith("image/")).reduce((n,x)=>n+x.size,0);
-      if(count>=3||total+f.size>15*1048576){alert(lang==="fa"?"حداکثر ۳ تصویر و مجموعاً ۱۵ مگابایت مجاز است.":"Up to 3 images and 15 MB total are allowed.");continue}
+      if(count>=3||total+f.size>10*1048576){alert(lang==="fa"?"حداکثر ۳ تصویر و مجموعاً ۱۰ مگابایت مجاز است.":"Up to 3 images and 10 MB total are allowed.");continue}
     }
     if(f.size>CONFIG.maxFileMB*1048576){alert(t("big")+" "+f.name+" (>"+CONFIG.maxFileMB+" MB)");continue}
     pending.push(f);
