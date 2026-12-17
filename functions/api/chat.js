@@ -54,7 +54,8 @@ export async function onRequestPost({request,env}) {
       body:JSON.stringify({
         model:env.GROQ_MODEL||"openai/gpt-oss-120b",
         messages:[{role:"system",content:SYSTEMS[modelKey]},...messages],
-        max_completion_tokens:modelKey==="syntra"?8000:3000
+        reasoning_effort:"high",
+        max_completion_tokens:modelKey==="syntra"?16000:6000
       })
     });
     const result=await upstream.json().catch(()=>({}));
