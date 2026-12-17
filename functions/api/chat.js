@@ -66,8 +66,7 @@ export async function onRequestPost({ request, env }) {
       return json({ error: "یکی از پیام‌ها معتبر نیست." }, 400);
     }
     const text = item.text.trim();
-    if (!text && item.role === "user") continue;
-    messages.push({ role: item.role, content: text || " " });
+    messages.push({ role: item.role, content: text || "Please review the attached file(s)." });
   }
   if (!messages.length || messages[messages.length - 1].role !== "user") {
     return json({ error: "آخرین پیام باید از طرف کاربر باشد." }, 400);
