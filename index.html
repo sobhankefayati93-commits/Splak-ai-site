@@ -114,13 +114,15 @@ svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke
 [dir="rtl"] .msg.user{flex-direction:row}
 .av{width:34px;height:34px;border-radius:11px;background:var(--c,var(--grad));color:#fff;display:grid;place-items:center;flex:none;font-size:13px;font-weight:700}
 .msg.user .av{background:var(--surface-2);color:var(--muted);border:1px solid var(--line)}
-.bub{max-width:85%;padding:12px 16px;border-radius:18px;background:var(--surface);border:1px solid var(--line);line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere}
+.bub{max-width:85%;padding:14px 17px;border-radius:18px;background:var(--surface);border:1px solid var(--line);line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg:not(.user) .bub{white-space:normal}
 .msg.user .bub{background:var(--grad);color:#fff;border:0}
 .msg.sys .bub{background:color-mix(in srgb,var(--accent) 8%,var(--surface));border-style:dashed;color:var(--muted);font-size:13.5px}
-.files{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.file{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.2)}
-.msg:not(.user) .file{background:var(--surface-2)}
-.bub img,.bub video{max-width:100%;border-radius:12px;margin-top:8px;display:block}
+.rich p{margin:0 0 11px}.rich p:last-child{margin-bottom:0}.rich h1,.rich h2,.rich h3{line-height:1.5;margin:17px 0 8px;font-weight:700;color:var(--text)}.rich h1{font-size:1.35em}.rich h2{font-size:1.2em}.rich h3{font-size:1.08em}
+.rich ul,.rich ol{padding-inline-start:24px;margin:7px 0 13px}.rich li{padding-inline-start:3px;margin:3px 0}.rich blockquote{margin:10px 0;padding:8px 13px;border-inline-start:3px solid var(--accent);background:var(--surface-2);border-radius:8px;color:var(--muted)}
+.rich code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em;background:var(--surface-2);padding:2px 6px;border-radius:6px;direction:ltr;unicode-bidi:plaintext}.rich pre{direction:ltr;text-align:left;overflow:auto;max-width:100%;padding:13px;border-radius:12px;background:#101a32;color:#e8efff;margin:10px 0;white-space:pre}.rich pre code{padding:0;background:none;color:inherit}
+.rich a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}.rich hr{border:0;border-top:1px solid var(--line);margin:14px 0}.answer-image{display:inline-flex;vertical-align:middle;flex-direction:column;gap:4px;max-width:min(100%,390px);margin:8px 10px 10px 0;padding:5px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2)}.answer-image img{display:block;max-width:100%;max-height:300px;object-fit:contain;border-radius:9px;margin:0}.answer-image figcaption{font-size:11px;color:var(--muted);padding:0 5px}
+.files{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.file{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.2)}.msg:not(.user) .file{background:var(--surface-2)}.bub img,.bub video{max-width:100%;border-radius:12px;margin-top:8px;display:block}
 
 /* Composer */
 .comp{padding:6px 18px calc(14px + env(safe-area-inset-bottom,0px))}
@@ -320,11 +322,44 @@ function renderChat(){
   el.wrap.innerHTML = c.messages.map(msgHTML).join("");
   el.stage.scrollTop = el.stage.scrollHeight;
 }
+function markdownHTML(source){
+  const blocks=[];
+  let safe=esc(String(source||"")).replace(/\x60{3}([a-zA-Z0-9_+-]*)\n([\s\S]*?)\x60{3}/g,(_,lang,code)=>{
+    const token="@@CODEBLOCK"+blocks.length+"@@";
+    blocks.push("<pre><code>"+code.replace(/\n$/,"")+"</code></pre>");
+    return token;
+  });
+  safe=safe.replace(/!\[([^\]]*)\]\((https:\/\/[^\s)]+)\)/g,(_,alt,url)=>{
+    const token="@@IMAGE"+blocks.length+"@@";
+    blocks.push('<figure class="answer-image"><img loading="lazy" referrerpolicy="no-referrer" src="'+url+'" alt="'+alt+'" /><figcaption>'+alt+'</figcaption></figure>');
+    return token;
+  });
+  safe=safe.replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g,(_,label,url)=>'<a href="'+url+'" target="_blank" rel="noopener noreferrer">'+label+'</a>');
+  safe=safe.replace(/\x60([^\x60]+)\x60/g,"<code>$1</code>").replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/__(.+?)__/g,"<strong>$1</strong>").replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g,"$1<em>$2</em>");
+  const lines=safe.split("\n"),out=[];let paragraph=[],listType=null,listItems=[];
+  const flushP=()=>{if(paragraph.length){out.push("<p>"+paragraph.join("<br>")+"</p>");paragraph=[];}};
+  const flushL=()=>{if(listItems.length){out.push("<"+listType+">"+listItems.map(x=>"<li>"+x+"</li>").join("")+"</"+listType+">");listItems=[];listType=null;}};
+  for(const line of lines){
+    const trimmed=line.trim();if(!trimmed){flushP();flushL();continue;}
+    if(/^@@(?:CODEBLOCK|IMAGE)\d+@@$/.test(trimmed)){flushP();flushL();out.push(trimmed);continue;}
+    const heading=trimmed.match(/^(#{1,3})\s+(.+)$/);
+    if(heading){flushP();flushL();out.push("<h"+heading[1].length+">"+heading[2]+"</h"+heading[1].length+">");continue;}
+    if(/^---+$/.test(trimmed)){flushP();flushL();out.push("<hr>");continue;}
+    const quote=trimmed.match(/^&gt;\s?(.*)$/);
+    if(quote){flushP();flushL();out.push("<blockquote>"+quote[1]+"</blockquote>");continue;}
+    const item=trimmed.match(/^[-*+]\s+(.+)$/),numbered=trimmed.match(/^\d+[.)]\s+(.+)$/);
+    if(item||numbered){flushP();const type=item?"ul":"ol";if(listType&&listType!==type)flushL();listType=type;listItems.push((item||numbered)[1]);continue;}
+    flushL();paragraph.push(trimmed);
+  }
+  flushP();flushL();
+  return out.join("").replace(/@@(?:CODEBLOCK|IMAGE)(\d+)@@/g,(_,n)=>blocks[Number(n)]||"");
+}
 function msgHTML(m){
-  const files = (m.files||[]).map(f=>`<span class="file"><svg viewBox="0 0 24 24" style="width:13px;height:13px"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8zM14 3v5h5"/></svg>${esc(f.name)}</span>`).join("");
-  const media = (m.media||[]).map(x=>x.type==="video"?`<video controls src="${esc(x.url)}"></video>`:`<img alt="" src="${esc(x.url)}">`).join("");
-  const av = m.role==="user"?"•":(m.role==="sys"?"!":"S");
-  return `<div class="msg ${m.role}"><div class="av">${av}</div><div class="bub">${m.role==="sys"?esc(m.text):esc(m.text||"")}${media}${files?`<div class="files">${files}</div>`:""}</div></div>`;
+  const files=(m.files||[]).map(f=>'<span class="file">'+esc(f.name)+'</span>').join("");
+  const media=(m.media||[]).map(x=>x.type==="video"?'<video controls src="'+esc(x.url)+'"></video>':'<img alt="" src="'+esc(x.url)+'">').join("");
+  const av=m.role==="user"?"•":(m.role==="sys"?"!":"S");
+  const body=m.role==="sys"?esc(m.text):m.role==="user"?esc(m.text||""):markdownHTML(m.text||"");
+  return '<div class="msg '+m.role+'"><div class="av">'+av+'</div><div class="bub '+(m.role==="assistant"?"rich":"")+'">'+body+media+(files?'<div class="files">'+files+'</div>':"")+'</div></div>';
 }
 function renderAtt(){
   el.att.innerHTML = pending.map((f,i)=>`<div class="pill"><svg viewBox="0 0 24 24" style="width:15px;height:15px"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8zM14 3v5h5"/></svg><span>${esc(f.name)}</span><small>${fmt(f.size)}</small><button data-rm="${i}" aria-label="Remove"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join("");
