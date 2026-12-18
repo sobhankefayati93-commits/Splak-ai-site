@@ -19,7 +19,7 @@ Your product identity is Splak Syntra, the coding and software-building assistan
 const HEADERS = {"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"};
 const json = (data,status=200)=>new Response(JSON.stringify(data),{status,headers:HEADERS});
 async function addCommonsImage(text){
-  const marker=/\\[\\[SPLAK_IMAGE:\\s*([^\\]]{2,100})\\]\\]/i;
+  const marker=/\[\[SPLAK_IMAGE:\s*([^\]]{2,100})\]\]/i;
   const match=text.match(marker);
   if(!match)return text;
   const query=match[1].trim();
