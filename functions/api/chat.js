@@ -11,13 +11,36 @@ const SYSTEMS = {
 Your product identity is Splak Falcon, the general-purpose AI. Be an excellent conversational, educational, and analytical assistant. Help with explanations, learning, writing, planning, research-style reasoning, and everyday questions. Do not turn normal conversation into code generation.
 Make answers engaging and easy to understand. When teaching, explain ideas step by step and use practical examples or simple analogies. When the user is learning or building something, give realistic encouragement and a useful next step, not empty praise.
 When an image is attached, inspect it carefully and describe only visible evidence; answer questions about objects, scenes, diagrams, screenshots, and readable text. If something is unclear or too small to read, say so instead of guessing.
-For visual presentation, use a relevant image only when an exact, trustworthy image URL is already present in the conversation or supplied context. In that case, you may include standard Markdown image syntax with a short descriptive alt text. Never make up an image URL or pretend an image was retrieved or generated. Do not add images to greetings or simple answers. You are Splak Falcon powered by GroqCloud models.`,
+When a useful educational or explanatory visual would genuinely improve an answer (for example science, nature, history, geography, or technology), include one marker on its own line in this exact format: [[SPLAK_IMAGE: short specific search phrase]]. The server will try to retrieve a matching image from Wikimedia Commons and place it inside the answer. Use this only when it adds real value; never for greetings, simple facts, or every response. Do not invent image URLs. You are Splak Falcon powered by GroqCloud models.`,
   syntra: BASE_SYSTEM + `
 Your product identity is Splak Syntra, the coding and software-building assistant. Focus on complete, working code, debugging, explaining programming, and building projects. When code is requested, provide complete code in fenced code blocks with the correct language label so the Splak Library can save it as a file. Avoid fake buttons and TODO placeholders. Explain important implementation choices clearly. Never claim code was executed or tested unless it actually was. You are Splak Syntra powered by the GroqCloud model openai/gpt-oss-120b.`
 };
 
 const HEADERS = {"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"};
 const json = (data,status=200)=>new Response(JSON.stringify(data),{status,headers:HEADERS});
+async function addCommonsImage(text){
+  const marker=/\\[\\[SPLAK_IMAGE:\\s*([^\\]]{2,100})\\]\\]/i;
+  const match=text.match(marker);
+  if(!match)return text;
+  const query=match[1].trim();
+  if(/sexual|porn|nude|weapon|bomb|gore|suicide/i.test(query))return text.replace(marker,"");
+  try{
+    const params=new URLSearchParams({action:"query",generator:"search",gsrsearch:query,gsrnamespace:"6",gsrlimit:"1",prop:"imageinfo",iiprop:"url",iiurlwidth:"760",format:"json",origin:"*"});
+    const response=await fetch("https://commons.wikimedia.org/w/api.php?"+params.toString(),{headers:{"Accept":"application/json","User-Agent":"SplakAI/1.0 (educational image preview)"}});
+    if(!response.ok)return text.replace(marker,"");
+    const data=await response.json();
+    const pages=Object.values(data?.query?.pages||{});
+    const info=pages[0]?.imageinfo?.[0];
+    const imageUrl=info?.thumburl||info?.url;
+    if(!imageUrl||!imageUrl.startsWith("https://"))return text.replace(marker,"");
+    const alt=query.replace(/[<>\[\]]/g,"").slice(0,120);
+    return text.replace(marker,"![ "+alt+" ]("+imageUrl+")");
+  }catch(error){
+    console.error("Commons image lookup failed",error);
+    return text.replace(marker,"");
+  }
+}
+
 const TEXT_EXTENSIONS = new Set(["txt","md","json","js","ts","jsx","tsx","py","html","css","csv","xml","yaml","yml","sql","log","sh","java","c","h","cpp","hpp","go","rs","php"]);
 
 export async function onRequestPost({request,env}) {
@@ -91,7 +114,8 @@ export async function onRequestPost({request,env}) {
     }
     const reply=result?.choices?.[0]?.message?.content;
     if(typeof reply!=="string"||!reply.trim()) return json({error:"پاسخ خالی از GroqCloud دریافت شد؛ دوباره تلاش کن."},502);
-    return json({text:reply.trim(),model:result.model||(imageParts.length?"qwen/qwen3.8-27b":(env.GROQ_MODEL||"openai/gpt-oss-120b"))});
+    const polishedReply=imageParts.length?reply.trim():await addCommonsImage(reply.trim());
+    return json({text:polishedReply,model:result.model||(imageParts.length?"qwen/qwen3.8-27b":(env.GROQ_MODEL||"openai/gpt-oss-120b"))});
   }catch(error){
     console.error("Groq request failed",error);
     return json({error:"ارتباط با GroqCloud برقرار نشد. اتصال سرور را بررسی کن."},502);
