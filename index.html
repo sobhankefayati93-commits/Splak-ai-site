@@ -172,6 +172,38 @@ textarea::placeholder{color:var(--muted)}
   .sel-btn small{display:none}
   .bub{max-width:90%}
 }
+
+/* Splak visual refresh — presentation only; existing app markup and logic stay intact */
+:root{--bg:#f6f8fc;--surface:#fff;--surface-2:#f1f4fa;--line:#e6eaf2;--text:#172033;--muted:#788399;--blue:#3267e9;--indigo:#7865e8;--violet:#7865e8;--sky:#159bca;--grad:linear-gradient(135deg,#3978f5,#6c68e9);--shadow:0 18px 55px rgba(31,49,89,.09);--r:16px;--side:276px}
+body{background:var(--bg)}
+body::before{background:radial-gradient(650px 420px at 85% -8%,rgba(50,103,233,.10),transparent 72%),radial-gradient(520px 380px at 8% 105%,rgba(120,101,232,.07),transparent 72%)}
+.side{padding:18px 13px;background:#fbfcff}
+.brand{padding:3px 8px 22px}.brand b{font-size:18px;font-weight:800;letter-spacing:-.4px}.brand small{font-size:10px;letter-spacing:.5px}
+.new{height:45px;padding:0 14px;border-radius:13px;background:#eaf0ff;color:#285bd5;box-shadow:none;justify-content:flex-start}
+.new:hover{background:#dfe8ff;transform:none;filter:none}
+.library-open{margin-top:8px;border-radius:11px;background:transparent;border-color:transparent;color:#536078;padding:10px 12px}
+.library-open:hover{background:#edf2ff;color:#2d5ed4;border-color:transparent}
+.h-title{font-size:10px;color:#9aa4b6;padding:19px 12px 7px;margin:0;font-weight:700;letter-spacing:.4px}
+.history{gap:3px}.hi{padding:9px 12px;border-radius:10px}.hi span{font-size:12px;color:#657188}.hi:hover,.hi.on{background:#edf2ff;box-shadow:none}.hi.on span{color:#2d5ed4}
+.s-foot{padding-top:12px}.chip-btn{border-radius:10px;background:#f1f4fa;color:#657188;font-size:12px}.chip-btn:hover{background:#e8edf7}
+.top{height:64px;padding:0 26px;border-bottom:1px solid #e9edf4;background:#ffffffc9;backdrop-filter:blur(18px)}
+.icon-btn{width:36px;height:36px;border-radius:11px;background:#fff;color:#6c7890}.icon-btn:hover{color:var(--blue);border-color:#c9d7ff;transform:none}
+.fam{gap:5px;padding:5px 7px;border-radius:22px;background:#fff}
+.fm{padding:6px 10px;font-size:11px;border-radius:20px}
+.stage{padding:20px 28px 12px}.wrap{max-width:900px}
+.hero{padding:4vh 0 12px}.orb{width:60px;height:60px;border-radius:19px;margin-bottom:15px;box-shadow:0 10px 24px #526fe633,0 0 0 8px rgba(91,91,240,.05);animation:none}
+.orb svg{width:60px;height:60px}.hero h1{font-size:clamp(25px,3.8vw,36px);letter-spacing:-.5px}.hero p{font-size:13px;color:var(--muted)}
+.cards{gap:10px;margin-top:22px}.card{padding:15px;border-radius:15px;box-shadow:0 5px 18px rgba(31,49,89,.025)}.card:hover{transform:translateY(-2px);box-shadow:0 12px 28px -16px var(--c)}
+.card .mico{width:44px;height:44px;border-radius:13px}.card .mico svg{width:27px;height:27px}.card b{font-size:14px}.card p{font-size:12px}
+.box{max-width:900px;border-radius:20px;padding:10px 12px 9px;box-shadow:0 10px 35px rgba(30,55,96,.06)}
+textarea{font-size:15px}.tool{height:38px;width:38px;border-radius:11px;background:#f5f7fb}.send{height:40px;width:40px;border-radius:12px}
+.hint{font-size:10px;color:#a0a8b6}
+.bub{border-radius:15px;padding:13px 16px}.msg.user .bub{background:#edf3ff;color:#172033;border:1px solid #e1eaff}
+.msg:not(.user) .bub{box-shadow:0 3px 14px rgba(31,49,89,.025)}
+.lib-item{border-radius:12px;background:#fbfcff}
+@media(max-width:860px){.top{height:auto;padding:10px 12px}.stage{padding:16px 15px 12px}.hero{padding-top:3vh}.cards{grid-template-columns:1fr}.side{padding-top:calc(16px + env(safe-area-inset-top,0px))}}
+@media(max-width:520px){.top{gap:7px}.fm{padding:6px 8px}.hero h1{font-size:25px}.stage{padding-inline:12px}}
+
 </style>
 </head>
 <body>
