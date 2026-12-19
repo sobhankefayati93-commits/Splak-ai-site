@@ -86,7 +86,7 @@ svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke
 .opt .ck{margin-inline-start:auto;color:var(--accent);opacity:0}.opt.on .ck{opacity:1}
 
 .fam{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:999px;background:var(--surface);border:1px solid var(--line)}
-.fm{display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font-size:13px;font-weight:600;background:color-mix(in srgb,var(--c) 10%,transparent);border:1px solid transparent;cursor:pointer;transition:.2s}.fm.active{border-color:var(--c);box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 15%,transparent)}
+.fm{display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font-size:13px;font-weight:600;background:color-mix(in srgb,var(--c) 10%,transparent);border:1px solid transparent;cursor:default;transition:.2s}.fm.active{border-color:var(--c);box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 15%,transparent)}
 .fm svg{width:20px;height:20px;color:var(--c)}
 @media (max-width:520px){.fm b{display:none}.fm{padding:6px}.fam{gap:4px}}
 .stage{flex:1;overflow-y:auto;padding:8px 18px 12px;scroll-behavior:smooth}
@@ -289,9 +289,9 @@ function applyLang(){
   renderFamily(); renderHistory(); renderChat();
 }
 function renderFamily(){
-  el.fam.innerHTML = MKEYS.map(k=>`<button type="button" class="fm ${selectedModel===k?"active":""}" data-model="${k}" style="--c:${MODELS[k].c}" title="${t(k)[1]}">${ICONS[k]}<b>${t(k)[0].replace("Splak ","")}</b></button>`).join("");
+  el.fam.innerHTML = MKEYS.map(k=>`<span class="fm ${selectedModel===k?"active":""}" aria-label="${t(k)[1]}" style="--c:${MODELS[k].c}" title="${t(k)[1]}">${ICONS[k]}<b>${t(k)[0].replace("Splak ","")}</b></span>`).join("");
   document.documentElement.dataset.model = selectedModel;
-  el.file.accept = MODELS[selectedModel].accept;
+  el.file.accept = "image/*,.pdf,.txt,.md,.doc,.docx,.csv,.json,.js,.ts,.py,.html,.css,.java,.c,.cpp,.go,.rs,.php,.sql,.zip";
 }
 function renderHistory(){
   const heading=$("#sideTitle");
@@ -372,7 +372,6 @@ function newChat(){ sideView="chats"; activeId=null; pending=[]; renderAtt(); re
 function addFiles(list){
   for(const f of list){
     if(f.type.startsWith("image/")){
-      if(selectedModel!=="falcon"){alert(lang==="fa"?"برای تشخیص تصویر، ابتدا Splak Falcon را انتخاب کن.":"Choose Splak Falcon to analyze images.");continue}
       if(!["image/jpeg","image/png","image/webp"].includes(f.type)){alert(lang==="fa"?"فقط تصویر JPG، PNG یا WEBP پشتیبانی می‌شود.":"Only JPG, PNG, or WEBP images are supported.");continue}
       const count=pending.filter(x=>x.type.startsWith("image/")).length;
       const total=pending.filter(x=>x.type.startsWith("image/")).reduce((n,x)=>n+x.size,0);
@@ -392,18 +391,52 @@ async function callAPI(c){
   if(!r.ok) throw new Error(data.error || t("err"));
   return data;
 }
+function detectCapability(text, files=[]){
+  const q=String(text||"").toLowerCase();
+  const video=/(ویدئو|ویدیو|کلیپ|فیلم کوتاه|ساخت ویدئو|ساخت ویدیو|generate video|create video|make a video|text.to.video)/i;
+  const image=/(تصویر|عکس|image|picture|illustration|drawing)/i;
+  const create=/(بساز|بسازی|تولید کن|ایجاد کن|طراحی کن|generate|create|make|draw|edit)/i;
+  if(video.test(q)&&create.test(q)) return "gmi";
+  if(image.test(q)&&create.test(q)) return "pixora";
+  const attachedText=files.some(f=>!f.type.startsWith("image/"));
+  const coding=/(کد|برنامه‌نویسی|برنامه نویسی|سایت|وبسایت|وب‌سایت|بازی|فایل|پروژه|دیباگ|خطای کد|اصلاح کد|html|css|javascript|typescript|python|پایتون|react|json|sql|\bcode\b|\bcoding\b|\bprogramming\b|\bwebsite\b|\bweb app\b|\bdebug\b|\bhtml\b|\bpython\b|\bjavascript\b|\bcreate a file\b|\bbuild an app\b|\bbuild a game\b)/i;
+  return (coding.test(q)||attachedText)?"syntra":"falcon";
+}
+async function callSyntraAPI(c){
+  const messages=c.messages.filter(m=>m.role==="user"||m.role==="assistant").slice(-14).map(m=>({role:m.role,content:m.text||""}));
+  const latest=[...messages].reverse().find(m=>m.role==="user");
+  const r=await fetch("/api/syntra",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({task:latest?.content||"Create the requested project files.",kind:"project",messages})});
+  const data=await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(data.error||t("err"));
+  if(!Array.isArray(data.files)) throw new Error(lang==="fa"?"ساختار فایل‌های دریافتی معتبر نیست.":"The generated file response was invalid.");
+  const extLang={html:"html",htm:"html",css:"css",js:"javascript",ts:"typescript",py:"python",json:"json",md:"markdown",txt:"text",jsx:"jsx",tsx:"tsx",sql:"sql"};
+  const created=[];
+  for(const file of data.files.slice(0,8)){
+    if(!file||typeof file.name!=="string"||typeof file.content!=="string"||!file.content) continue;
+    const name=file.name.split(/[\\\\/]/).pop().replace(/[^a-zA-Z0-9._-]/g,"_").slice(0,90)||"output.txt";
+    const ext=name.includes(".")?name.split(".").pop().toLowerCase():"txt";
+    const id=uid();
+    library.push({id,name,language:extLang[ext]||ext,content:file.content,createdAt:Date.now()});
+    created.push(name);
+  }
+  if(created.length){library=library.slice(-100);save("splak.library.v1",library);if(sideView==="library")renderLibrary();}
+  return {summary:data.summary||"",files:created};
+}
 async function submit(){
   const text = el.inp.value.trim();
   if((!text && !pending.length) || busy) return;
+  const upload = pending;
+  selectedModel=detectCapability(text,upload);
+  renderFamily();
   let c = active();
   if(!c){ c={id:uid(),title:"",messages:[],ts:Date.now()}; chats.unshift(c); activeId=c.id }
   if(!c.title) c.title = (text||pending[0]?.name||"").slice(0,40);
   c.messages.push({role:"user",text,files:pending.map(f=>({name:f.name,size:f.size}))});
-  const upload = pending; pending=[]; el.inp.value=""; autosize(); renderAtt();
+  pending=[]; el.inp.value=""; autosize(); renderAtt();
   renderHistory(); renderChat();
 
   if(selectedModel==="pixora" || selectedModel==="gmi"){
-    c.messages.push({role:"sys",text:lang==="fa"?"اتصال API مخصوص ساخت تصویر و ویدئو هنوز انجام نشده است. Falcon و Syntra از GroqCloud استفاده می‌کنند.":"Image and video generation APIs are not connected yet. Falcon and Syntra use GroqCloud."});
+    c.messages.push({role:"sys",text:lang==="fa"?"این قابلیت شناسایی شد، اما سرویس تولید تصویر/ویدئو هنوز به Splak متصل نشده است.":"This capability was detected, but its image/video generation provider is not connected yet."});
   } else if(!CONFIG.apiEndpoint){
     c.messages.push({role:"sys",text:t("sys")});
   } else {
@@ -411,9 +444,17 @@ async function submit(){
     el.wrap.insertAdjacentHTML("beforeend",`<div class="msg" id="typing"><div class="av">S</div><div class="bub"><span class="dots"><i></i><i></i><i></i></span></div></div>`);
     el.stage.scrollTop=el.stage.scrollHeight;
     try{
-      c._upload=upload; const d=await callAPI(c); delete c._upload;
-      c.messages.push({role:"assistant",text:d.text||"",media:d.media||[]});
-      if(selectedModel==="syntra") addGeneratedFiles(d.text||"");
+      c._upload=upload;
+      if(selectedModel==="syntra" && !upload.length){
+        const d=await callSyntraAPI(c);
+        const names=d.files.length?("\\n\\n"+(lang==="fa"?"فایل‌های ساخته‌شده: ":"Created files: ")+d.files.join("، ")):"";
+        c.messages.push({role:"assistant",text:(d.summary||"") + names});
+      } else {
+        const d=await callAPI(c);
+        c.messages.push({role:"assistant",text:d.text||"",media:d.media||[]});
+        if(selectedModel==="syntra") addGeneratedFiles(d.text||"");
+      }
+      delete c._upload;
     }catch(error){ delete c._upload; c.messages.push({role:"sys",text:error.message || t("err")}) }
     busy=false;
   }
@@ -425,7 +466,6 @@ function closeSide(){ el.app.classList.remove("open") }
 
 /* ============ Events ============ */
 
-el.fam.onclick = e=>{const b=e.target.closest("[data-model]");if(!b)return;selectedModel=b.dataset.model;renderFamily();renderChat();};
 $("#newChat").onclick = newChat;
 $("#libraryBtn").onclick = ()=>{sideView=sideView==="library"?"chats":"library";renderHistory();};
 $("#menuBtn").onclick = ()=>el.app.classList.add("open");
