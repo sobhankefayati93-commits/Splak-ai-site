@@ -17,7 +17,27 @@ Your product identity is Splak Syntra, the coding and software-building assistan
 };
 
 const HEADERS = {"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"};
-const json = (data,status=200)=>new Response(JSON.stringify(data),{status,headers:HEADERS});
+const json = (data,status=200,extraHeaders={})=>new Response(JSON.stringify(data),{status,headers:{...HEADERS,...extraHeaders}});
+function retryAfterSeconds(headers){
+  const value=headers.get("retry-after");
+  if(!value)return null;
+  const seconds=Number(value);
+  if(Number.isFinite(seconds)&&seconds>=0)return Math.ceil(seconds);
+  const date=Date.parse(value);
+  return Number.isFinite(date)?Math.max(0,Math.ceil((date-Date.now())/1000)):null;
+}
+function providerError(upstream,result){
+  const detail=result?.error?.message||"unknown";
+  console.error("AI provider error",upstream.status,detail);
+  if(upstream.status===429){
+    const retryAfter=retryAfterSeconds(upstream.headers);
+    const headers=retryAfter===null?{}:{"Retry-After":String(retryAfter)};
+    return json({error:"درخواست‌های زیادی در مدت کوتاه ارسال شده‌اند. کمی صبر کن و دوباره تلاش کن.",code:"RATE_LIMITED",retryAfter},429,headers);
+  }
+  if(upstream.status===401||upstream.status===403)return json({error:"سرویس هوش مصنوعی فعلاً در دسترس نیست. لطفاً بعداً دوباره تلاش کن.",code:"PROVIDER_UNAVAILABLE"},502);
+  if(upstream.status===404)return json({error:"سرویس موردنیاز فعلاً پاسخ‌گو نیست.",code:"MODEL_UNAVAILABLE"},502);
+  return json({error:"در پردازش پیام مشکلی پیش آمد. کمی بعد دوباره تلاش کن.",code:"PROVIDER_ERROR"},502);
+}
 async function addCommonsImage(text){
   const marker=/\[\[SPLAK_IMAGE:\s*([^\]]{2,100})\]\]/i;
   const match=text.match(marker);
@@ -45,7 +65,7 @@ const TEXT_EXTENSIONS = new Set(["txt","md","json","js","ts","jsx","tsx","py","h
 
 export async function onRequestPost({request,env}) {
   const apiKey = env.SPLAK3nv;
-  if(!apiKey) return json({error:"کلید API تنظیم نشده است. در Cloudflare یک Secret با نام SPLAK3nv بساز و کلید GroqCloud را در آن قرار بده."},503);
+  if(!apiKey) return json({error:"سرویس هوش مصنوعی فعلاً آماده نیست. لطفاً بعداً دوباره تلاش کن.",code:"SERVICE_NOT_CONFIGURED"},503);
 
   let form;
   try { form=await request.formData(); } catch { return json({error:"درخواست ارسالی معتبر نیست."},400); }
@@ -104,14 +124,7 @@ export async function onRequestPost({request,env}) {
       })
     });
     const result=await upstream.json().catch(()=>({}));
-    if(!upstream.ok){
-      console.error("Groq API error",upstream.status,result?.error?.message||"unknown");
-      const message=upstream.status===401?"کلید GroqCloud نامعتبر است؛ مقدار Secret با نام SPLAK3nv را بررسی کن."
-        :upstream.status===429?"محدودیت درخواست یا اعتبار GroqCloud اجازهٔ پاسخ نمی‌دهد."
-        :upstream.status===404?"مدل در GroqCloud پیدا نشد؛ نام مدل را بررسی کن."
-        :"GroqCloud نتوانست درخواست را پردازش کند. کمی بعد دوباره تلاش کن.";
-      return json({error:message},502);
-    }
+    if(!upstream.ok)return providerError(upstream,result);
     const reply=result?.choices?.[0]?.message?.content;
     if(typeof reply!=="string"||!reply.trim()) return json({error:"پاسخ خالی از GroqCloud دریافت شد؛ دوباره تلاش کن."},502);
     const polishedReply=imageParts.length?reply.trim():await addCommonsImage(reply.trim());
