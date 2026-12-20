@@ -249,6 +249,7 @@ function renderAll(){renderHistory();renderFamily();renderChat();if(['library','
 function downloadFile(id){const f=library.find(x=>x.id===id);if(!f)return;const blob=new Blob([f.content],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function togglePin(key){const [cid,idx]=key.split(':');const c=chats.find(x=>x.id===cid);if(!c?.messages[+idx])return;c.messages[+idx].pinned=!c.messages[+idx].pinned;persist();renderAll();toast(c.messages[+idx].pinned?'پیام سنجاق شد':'سنجاق پیام برداشته شد')}
 function chatMenu(id){const c=chats.find(x=>x.id===id);if(!c)return;const pin=c.pinned;c.pinned=!pin;const choice=confirm(c.pinned?'گفتگو سنجاق شد. برای بایگانی این گفتگو OK را بزن.':'سنجاق گفتگو برداشته شد. برای حذف گفتگو OK را بزن.');if(choice){if(c.pinned)c.archived=true;else chats=chats.filter(x=>x.id!==id)}persist();renderAll()}
+const voiceLangBtn=$('#voiceLang'), micBtn=$('#mic');
 const savedPrefs=settingState();document.documentElement.dataset.theme=savedPrefs.theme||'light';document.body.classList.toggle('settings-compact',!!savedPrefs.compact);if(voiceLangBtn)voiceLangBtn.textContent=savedPrefs.voiceLang==='en-US'?'EN':'FA';
  $('#newChat').onclick=e=>{e.preventDefault();newChat()};$('#menuBtn').onclick=()=>$('#app').classList.toggle('open');$('#colBtn').onclick=()=>$('#app').classList.toggle('col');$('#scrim').onclick=()=>$('#app').classList.remove('open');$('#attachBtn').onclick=()=>fileInput.click();fileInput.onchange=()=>{pending.push(...[...fileInput.files].slice(0,5-pending.length));renderAttachments();fileInput.value=''};$('#sendBtn').onclick=send;input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&settingState().enterSend){e.preventDefault();send()}};input.oninput=()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,140)+'px'};$('#q').oninput=renderHistory;
 $('#hist').onclick=e=>{const b=e.target.closest('[data-chatmenu]');if(b){chatMenu(b.dataset.chatmenu);return}const n=e.target.closest('[data-chat]');if(n){activeId=n.dataset.chat;show('chat');renderAll()}};
@@ -258,7 +259,6 @@ $('#topDots').onclick=()=>{const c=active();if(!c)return;let m=document.getEleme
 // Speech-to-text: browser-native recognition with live interim text and Persian/English switching.
 const SpeechAPI=window.SpeechRecognition||window.webkitSpeechRecognition;
 let speechRec=null, speechActive=false, speechLang=settingState().voiceLang||'fa-IR', speechBase='', speechFinal='';
-const voiceLangBtn=$('#voiceLang'), micBtn=$('#mic');
 function updateVoiceButton(){
  micBtn.classList.toggle('listening',speechActive);
  micBtn.title=speechActive?'پایان ضبط و تشخیص گفتار':'شروع تشخیص گفتار';
