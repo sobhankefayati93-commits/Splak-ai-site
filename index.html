@@ -76,6 +76,8 @@ table{width:100%;border-collapse:collapse;font-size:13px;border:1px solid var(--
 .dot{width:9px;height:9px;border-radius:50%;background:var(--rd);animation:pulse 1s infinite}@keyframes pulse{50%{opacity:.25}}
 .spin{width:18px;height:18px;border-radius:50%;border:2.5px solid var(--line);border-top-color:var(--vi);animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 .lang{padding:2px 9px;border-radius:99px;background:var(--sf);border:1px solid var(--line);font-size:12px;font-weight:600}
+/* Improved speech recognition states */
+.mic.listening{background:var(--rd);color:#fff}.mic.listening::after{border-color:var(--rd)}#voiceLang{min-width:42px;font-weight:700;direction:ltr}#voiceLang.active{border-color:var(--bl);color:var(--bl)}
 /* speaker */
 .spk{display:inline-flex;align-items:center;gap:8px;padding:3px 10px 3px 4px;border-radius:99px;border:1px solid var(--line);background:var(--sf)}
 .spk .pb{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--vi)}.spk.playing .pb,.spk.paused .pb{background:var(--vi);color:#fff}
@@ -162,7 +164,7 @@ table{width:100%;border-collapse:collapse;font-size:13px;border:1px solid var(--
  <!-- CHAT -->
  <section class="view on" id="v-chat">
   <div class="scroll" id="chatScroll"><div class="wrap msgs" id="messages"></div></div>
-  <div class="comp"><div class="box" id="box"><div id="attachments" class="att"></div><div class="row"><button class="rb" id="attachBtn" aria-label="Attach"><svg class="i"><use href="#clip"/></svg></button><input id="fileInput" type="file" multiple hidden accept="image/png,image/jpeg,image/webp,.txt,.md,.json,.js,.ts,.py,.html,.css,.csv,.xml,.sql,.java,.cpp,.c,.sh,.pdf"><textarea id="inp" rows="1" placeholder="پیامت را بنویس…"></textarea><button class="rb" id="mic" aria-label="Read aloud" title="خواندن پاسخ‌ها با صدا"><svg class="i"><use href="#speaker"/></svg></button><button class="rb send" id="sendBtn" aria-label="Send"><svg class="i" style="transform:scaleX(-1)"><use href="#send"/></svg></button></div></div><div class="hint">Enter برای ارسال · Shift + Enter برای خط جدید · فایل‌ها پس از ساخت در کتابخانه ذخیره می‌شوند</div></div>
+  <div class="comp"><div class="box" id="box"><div id="attachments" class="att"></div><div class="row"><button class="rb" id="attachBtn" aria-label="Attach"><svg class="i"><use href="#clip"/></svg></button><input id="fileInput" type="file" multiple hidden accept="image/png,image/jpeg,image/webp,.txt,.md,.json,.js,.ts,.py,.html,.css,.csv,.xml,.sql,.java,.cpp,.c,.sh,.pdf"><textarea id="inp" rows="1" placeholder="پیامت را بنویس…"></textarea><button class="ch" id="voiceLang" type="button" title="تغییر زبان تشخیص گفتار">FA</button><button class="rb mic" id="mic" aria-label="Start voice typing" title="تبدیل گفتار به متن"><svg class="i"><use href="#mic"/></svg></button><button class="rb send" id="sendBtn" aria-label="Send"><svg class="i" style="transform:scaleX(-1)"><use href="#send"/></svg></button></div></div><div class="hint">Enter برای ارسال · Shift + Enter برای خط جدید · فایل‌ها پس از ساخت در کتابخانه ذخیره می‌شوند</div></div>
  </section>
  <section class="view" id="v-list"><div class="scroll"><div class="wide" id="listBox"></div></div></section>
  <section class="view" id="v-settings"><div class="scroll"><div class="wide sgrid" id="setBox"></div></div></section>
@@ -219,7 +221,64 @@ $('#newChat').onclick=e=>{e.preventDefault();newChat()};$('#menuBtn').onclick=()
 $('#hist').onclick=e=>{const b=e.target.closest('[data-chatmenu]');if(b){chatMenu(b.dataset.chatmenu);return}const n=e.target.closest('[data-chat]');if(n){activeId=n.dataset.chat;show('chat');renderAll()}};
 document.addEventListener('click',e=>{const theme=e.target.closest('[data-theme-choice]');if(theme){document.documentElement.dataset.theme=theme.dataset.themeChoice;return}const clear=e.target.closest('[data-clear-local]');if(clear){if(confirm('همهٔ گفتگوها و فایل‌های محلی حذف شوند؟')){chats=[];library=[];activeId=null;localStorage.removeItem('splak.chats.v2');localStorage.removeItem('splak.library.v2');newChat();show('settings');renderSettings()}return}const n=e.target.closest('[data-go]');if(n){show(n.dataset.go);return}const rm=e.target.closest('[data-remove]');if(rm){pending.splice(+rm.dataset.remove,1);renderAttachments();return}const pin=e.target.closest('[data-pinmsg]');if(pin){togglePin(pin.dataset.pinmsg);return}const dl=e.target.closest('[data-download]');if(dl){downloadFile(dl.dataset.download);return}const pv=e.target.closest('[data-preview]');if(pv){const f=library.find(x=>x.id===pv.dataset.preview);if(!f)return;const w=window.open('','_blank');if(w){w.document.write('<meta charset="utf-8"><title>'+esc(f.name)+'</title><pre style="white-space:pre-wrap;direction:ltr;text-align:left;font:14px monospace;padding:20px">'+esc(f.content)+'</pre>');w.document.close()}return}const open=e.target.closest('[data-openmsg]');if(open){const [id]=open.dataset.openmsg.split(':');activeId=id;show('chat');renderAll();return}const un=e.target.closest('[data-unarchive]');if(un){const c=chats.find(x=>x.id===un.dataset.unarchive);if(c)c.archived=false;persist();renderList('archived');renderHistory();return}const cp=e.target.closest('[data-copy]');if(cp){const [id,i]=cp.dataset.copy.split(':');navigator.clipboard?.writeText(chats.find(x=>x.id===id)?.messages[+i]?.text||'').then(()=>toast('کپی شد')).catch(()=>toast('کپی در این مرورگر در دسترس نیست'));return}const sp=e.target.closest('[data-speak]');if(sp){const c=active(),m=c?.messages[+sp.dataset.speak];if(m&&'speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(m.text);u.lang='fa-IR';speechSynthesis.speak(u)}return}});
 $('#topDots').onclick=()=>{const c=active();if(!c)return;const action=prompt('برای سنجاق گفتگو عدد 1، برای بایگانی عدد 2، برای حذف عدد 3 را وارد کن.');if(action==='1'){c.pinned=!c.pinned;toast(c.pinned?'گفتگو سنجاق شد':'سنجاق گفتگو برداشته شد')}else if(action==='2')c.archived=true;else if(action==='3')chats=chats.filter(x=>x.id!==c.id);persist();renderAll()};
-$('#mic').onclick=()=>{const t=active()?.messages.filter(m=>m.role==='assistant').at(-1)?.text;if(t&&'speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fa-IR';speechSynthesis.speak(u)}else toast('هنوز پاسخی برای خواندن وجود ندارد.')};
+
+// Speech-to-text: browser-native recognition with live interim text and Persian/English switching.
+const SpeechAPI=window.SpeechRecognition||window.webkitSpeechRecognition;
+let speechRec=null, speechActive=false, speechLang='fa-IR', speechBase='', speechFinal='';
+const voiceLangBtn=$('#voiceLang'), micBtn=$('#mic');
+function updateVoiceButton(){
+ micBtn.classList.toggle('listening',speechActive);
+ micBtn.title=speechActive?'پایان ضبط و تشخیص گفتار':'شروع تشخیص گفتار';
+ micBtn.setAttribute('aria-label',speechActive?'Stop voice typing':'Start voice typing');
+ voiceLangBtn.textContent=speechLang==='fa-IR'?'FA':'EN';
+ voiceLangBtn.classList.toggle('active',speechLang==='en-US');
+}
+voiceLangBtn.onclick=()=>{
+ if(speechActive){toast('ابتدا ضبط صدا را متوقف کن.');return}
+ speechLang=speechLang==='fa-IR'?'en-US':'fa-IR';
+ updateVoiceButton();
+ toast(speechLang==='fa-IR'?'زبان تشخیص: فارسی':'Recognition language: English');
+};
+function startSpeech(){
+ if(!SpeechAPI){toast('تشخیص گفتار در این مرورگر پشتیبانی نمی‌شود. از Chrome یا Edge به‌روز استفاده کن.');return}
+ if(!window.isSecureContext){toast('برای دسترسی به میکروفون، سایت باید با HTTPS باز شود.');return}
+ if(speechActive){speechRec?.stop();return}
+ speechBase=input.value.trim();
+ speechFinal='';
+ speechRec=new SpeechAPI();
+ speechRec.lang=speechLang;
+ speechRec.continuous=true;
+ speechRec.interimResults=true;
+ speechRec.maxAlternatives=3;
+ speechActive=true;updateVoiceButton();
+ toast('در حال گوش‌دادن… اجازهٔ میکروفون را تأیید کن.');
+ speechRec.onresult=e=>{
+  let interim='';
+  for(let i=e.resultIndex;i<e.results.length;i++){
+   const result=e.results[i];
+   const transcript=result[0]?.transcript||'';
+   if(result.isFinal){speechFinal+=transcript+' '}
+   else interim+=transcript;
+  }
+  const combined=[speechBase,speechFinal.trim(),interim.trim()].filter(Boolean).join(' ');
+  input.value=combined;
+  input.style.height='auto';
+  input.style.height=Math.min(input.scrollHeight,140)+'px';
+  input.focus();
+ };
+ speechRec.onerror=e=>{
+  const messages={ 'not-allowed':'اجازهٔ استفاده از میکروفون داده نشد. مجوز سایت را بررسی کن.','no-speech':'صدایی تشخیص داده نشد؛ نزدیک‌تر و واضح‌تر صحبت کن.','audio-capture':'میکروفون پیدا نشد یا در دسترس نیست.','network':'تشخیص گفتار به اتصال شبکه نیاز دارد؛ اتصال را بررسی کن.','aborted':'تشخیص گفتار متوقف شد.' };
+  if(e.error!=='aborted')toast(messages[e.error]||('خطای تشخیص گفتار: '+e.error));
+ };
+ speechRec.onend=()=>{
+  speechActive=false;updateVoiceButton();
+  if(input.value.trim()!==speechBase.trim())toast('متن تشخیص‌داده‌شده آماده است؛ قبل از ارسال می‌توانی ویرایشش کنی.');
+ };
+ try{speechRec.start()}catch(err){speechActive=false;updateVoiceButton();toast('شروع میکروفون ناموفق بود؛ دوباره امتحان کن.')}
+}
+micBtn.onclick=startSpeech;
+updateVoiceButton();
+
 $('#box').addEventListener('dragover',e=>{e.preventDefault();$('#box').classList.add('drag')});$('#box').addEventListener('dragleave',()=>$('#box').classList.remove('drag'));$('#box').addEventListener('drop',e=>{e.preventDefault();$('#box').classList.remove('drag');pending.push(...[...e.dataTransfer.files].slice(0,5-pending.length));renderAttachments()});
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();newChat()}if(e.key==='Escape')$('#app').classList.remove('open')});
 // Migrate older local file library into the new Library key when possible.
