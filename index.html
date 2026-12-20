@@ -223,13 +223,13 @@ function startRateLimit(seconds){
  const c=active();if(c?.messages?.at(-1)?.role==='user')c.messages.pop();
  input.value=lastRequestText;pending=lastRequestFiles;renderAttachments();
  rateLimitUntil=Date.now()+Math.max(1,Math.min(3600,Number(seconds)||30))*1000;
- save('splak.rateLimitUntil',rateLimitUntil);
+ 
  if(rateLimitInterval)clearInterval(rateLimitInterval);
  renderChat();renderRateLimitBanner();$('#sendBtn').disabled=true;
  rateLimitInterval=setInterval(()=>{
   const left=Math.ceil((rateLimitUntil-Date.now())/1000),time=document.getElementById('rateLimitTime');
   if(time)time.textContent=countdownText(left);
-  if(left<=0){clearInterval(rateLimitInterval);rateLimitInterval=null;rateLimitUntil=0;save('splak.rateLimitUntil',0);const banner=document.getElementById('rateLimitBanner');if(banner){banner.classList.add('done');banner.querySelector('.cdtitle').textContent='محدودیت موقت برطرف شد';banner.querySelector('.cdhint').textContent='حالا می‌توانی درخواستت را دوباره ارسال کنی.';banner.querySelector('.cdtime').textContent='آماده';}$('#sendBtn').disabled=busy;}
+  if(left<=0){clearInterval(rateLimitInterval);rateLimitInterval=null;rateLimitUntil=0;const banner=document.getElementById('rateLimitBanner');if(banner){banner.classList.add('done');banner.querySelector('.cdtitle').textContent='محدودیت موقت برطرف شد';banner.querySelector('.cdhint').textContent='حالا می‌توانی درخواستت را دوباره ارسال کنی.';banner.querySelector('.cdtime').textContent='آماده';}$('#sendBtn').disabled=busy;}
  },250);
 }
 
@@ -258,7 +258,7 @@ function fmt(n){return n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048
 function renderAttachments(){$('#attachments').innerHTML=pending.map((f,i)=>`<span class="pill"><span>${esc(f.name)}</span><small>${fmt(f.size)}</small><button data-remove="${i}">${I('x')}</button></span>`).join('')}
 function detect(text,files){if(/(ویدئو|ویدیو|ساخت ویدئو|ساخت ویدیو|generate video|create video)/i.test(text))return'gmi';if(/(تصویر|عکس|ساخت عکس|ساخت تصویر|generate image|create image|draw)/i.test(text)&&/(بساز|تولید|ایجاد|generate|create|draw)/i.test(text))return'pixora';if(files.some(f=>f.type.startsWith('image/')))return'falcon';if(files.length||/(کد|برنامه.?نویسی|سایت|وب.?سایت|فایل|پروژه|html|css|javascript|python|پایتون|react|json|sql|code|coding|website|debug|build an app)/i.test(text))return'syntra';return'falcon'}
 let lastRequestText='',lastRequestFiles=[];
-async function send(){const text=input.value.trim();if(Date.now()<rateLimitUntil){renderRateLimitBanner();return}if(busy||(!text&&!pending.length))return;let c=active();if(!c){c={id:uid(),number:nextChatNumber(),title:(text||pending[0]?.name||'گفت‌وگوی جدید').slice(0,48),messages:[],createdAt:Date.now(),pinned:false,archived:false};chats.unshift(c);activeId=c.id}if(c.title==='گفت‌وگوی جدید'&&text)c.title=text.slice(0,48);const files=[...pending];if(!c.number)c.number=nextChatNumber();if(settingState().memory)smAdd(text).catch(()=>{});c.messages.push({role:'user',text,files:files.map(f=>({name:f.name,size:f.size}))});pending=[];input.value='';input.style.height='auto';renderAttachments();persist();renderAll();
+async function send(){const text=input.value.trim();if(Date.now()<rateLimitUntil){renderRateLimitBanner();return}document.getElementById('rateLimitBanner')?.remove();if(busy||(!text&&!pending.length))return;let c=active();if(!c){c={id:uid(),number:nextChatNumber(),title:(text||pending[0]?.name||'گفت‌وگوی جدید').slice(0,48),messages:[],createdAt:Date.now(),pinned:false,archived:false};chats.unshift(c);activeId=c.id}if(c.title==='گفت‌وگوی جدید'&&text)c.title=text.slice(0,48);const files=[...pending];if(!c.number)c.number=nextChatNumber();if(settingState().memory)smAdd(text).catch(()=>{});c.messages.push({role:'user',text,files:files.map(f=>({name:f.name,size:f.size}))});pending=[];input.value='';input.style.height='auto';renderAttachments();persist();renderAll();
  currentModel=detect(text,files);renderFamily();if(currentModel==='pixora'||currentModel==='gmi'){c.messages.push({role:'assistant',text:currentModel==='pixora'?'Pixora برای تولید تصویر هنوز به سرویس تولید تصویر متصل نشده است. فعلاً می‌توانم دربارهٔ ایده، سبک و پرامپت تصویر کمکت کنم.':'GMI برای تولید ویدئو هنوز به سرویس تولید ویدئو متصل نشده است؛ فعلاً می‌توانم سناریو و استوری‌بورد آماده کنم.'});persist();renderChat();return}
  lastRequestText=text;lastRequestFiles=files;
  busy=true;$('#sendBtn').disabled=true;
