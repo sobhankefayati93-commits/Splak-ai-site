@@ -119,9 +119,8 @@ export async function onRequestPost({request,env}) {
   try{
     let webContext="";
     const latestUser=messages.filter(m=>m.role==="user").at(-1)?.content||"";
-    // Every factual visual request fetches fresh evidence; no narrow keyword allow-list.
-    const hasUserProvidedNumbers=/(?:\\d[\\d,.%٪]*\\s*(?:,|؛|;|\\s)+(?:\\d[\\d,.%٪]*\\s*){1,})/.test(latestUser);
-    const wantsWeb=intent==="visual"&&!hasUserProvidedNumbers;
+    // Every visual request gets a fresh search. Supplied figures remain user data; search is never skipped based on a brittle keyword or number heuristic.
+    const wantsWeb=intent==="visual";
     const tavilyKey=env.TAVILY_API_KEY||env.tavilyapi;
     if(wantsWeb&&tavilyKey){try{const sr=await fetch("https://api.tavily.com/search",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({api_key:tavilyKey,query:latestUser,search_depth:"advanced",max_results:10,include_answer:false}),signal:request.signal});if(sr.ok){const sd=await sr.json();webContext=(sd.results||[]).slice(0,6).map((x,i)=>`[${i+1}] ${x.title||"نتیجه"}\nURL: ${x.url||""}\nتاریخ انتشار: ${x.published_date||"نامشخص"}\nمتن: ${String(x.content||"").slice(0,1500)}`).join("\n\n")}}catch(searchError){console.error("Tavily search failed",searchError)}}
     const requestCheckedAt=new Date().toISOString();
