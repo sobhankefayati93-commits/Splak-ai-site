@@ -36,10 +36,11 @@ function svgFor(d){
  const bars=rows.map((p,i)=>{const v=Number(p.value)||0,h=Math.max(2,Math.abs(v)/barMax*ih),cx=L+(i+.5)*iw/rows.length;return '<rect x="'+(cx-bw/2)+'" y="'+(T+ih-h)+'" width="'+bw+'" height="'+h+'" rx="8" fill="'+(['#3978ff','#8b5cf6','#10b981','#f59e0b','#ef5b75'][i%5])+'"><title>'+esc(p.label||p.date)+': '+v+'</title></rect><text x="'+cx+'" y="'+(T+ih-h-8)+'" text-anchor="middle" font-size="12" fill="currentColor">'+v.toLocaleString('fa-IR')+'</text><text x="'+cx+'" y="'+(H-34)+'" text-anchor="middle" font-size="11" fill="currentColor">'+esc(String(p.label||p.date||'').slice(0,13))+'</text>'}).join('');
  return '<svg class="sv-chart-svg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(d.title||'نمودار میله‌ای')+'"><path d="M'+L+' '+T+' V'+(T+ih)+' H'+(W-R)+'" fill="none" stroke="var(--line)" stroke-width="2"/>'+bars+'</svg>';
 }
+function localDay(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function saveDaily(d){
  if(d.trackDaily!==true)return null;
  try{
-  const key='splak.visual.daily.v1',db=JSON.parse(localStorage.getItem(key)||'{}'),name=String(d.title||'نمودار').slice(0,100),today=new Date().toLocaleDateString('en-CA'),rows=Array.isArray(d.items)?d.items:[];
+  const key='splak.visual.daily.v1',db=JSON.parse(localStorage.getItem(key)||'{}'),name=String(d.title||'نمودار').slice(0,100),today=localDay(),rows=Array.isArray(d.items)?d.items:[];
   if(!rows.length)return null;
   db[name]=Array.isArray(db[name])?db[name]:[];
   const snap={date:today,items:rows.map(x=>({label:String(x.label||''),value:Number(x.value)||0})),source:d.source||'',checkedAt:d.checkedAt||''};
@@ -72,7 +73,7 @@ function enhanceChat(){
     if(d.trackDaily===true&&history?.length){const names=[...new Set(history.flatMap(s=>s.items.map(x=>x.label)))];d.type='line';d.series=names.map(name=>({name,points:history.map(s=>({date:s.date,value:s.items.find(x=>x.label===name)?.value??null})).filter(p=>p.value!==null)}))}
     const chart=document.createElement('div');chart.className='sv-chart-host';chart.innerHTML=svgFor(d);card.appendChild(chart);
     const rows=Array.isArray(d.items)?d.items:[];
-    if(rows.length){const edit=document.createElement('div');edit.className='sv-edit-grid';edit.innerHTML=rows.map((p,i)=>'<label class="sv-edit-item"><span>'+esc(p.label||('مورد '+(i+1)))+'</span><input type="number" step="any" data-chart-edit="'+i+'" value="'+Number(p.value||0)+'"></label>').join('');card.appendChild(edit);edit.addEventListener('input',e=>{const i=Number(e.target.dataset.chartEdit);if(!Number.isInteger(i)||!d.items[i])return;d.items[i].value=Number(e.target.value)||0;chart.innerHTML=svgFor(d)})}
+    if(rows.length){const edit=document.createElement('div');edit.className='sv-edit-grid';edit.innerHTML=rows.map((p,i)=>'<label class="sv-edit-item"><span>'+esc(p.label||('مورد '+(i+1)))+'</span><input type="number" step="any" data-chart-edit="'+i+'" value="'+Number(p.value||0)+'"></label>').join('');card.appendChild(edit);edit.addEventListener('input',e=>{const i=Number(e.target.dataset.chartEdit);if(!Number.isInteger(i)||!d.items[i])return;d.items[i].value=Number(e.target.value)||0;if(d.trackDaily===true&&Array.isArray(d.series)){const s=d.series.find(x=>x.name===String(d.items[i].label||''));const p=s?.points?.find(x=>x.date===localDay());if(p)p.value=d.items[i].value;saveDaily(d)}chart.innerHTML=svgFor(d)})}
     card._chartData=d;addMeta(card,d,history);
    }else{
     const cols=Array.isArray(d.columns)?d.columns:[],rows=Array.isArray(d.rows)?d.rows:[];
