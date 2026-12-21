@@ -12,7 +12,7 @@ function normalSeries(d){
  return [{name:String(d.seriesName||d.title||'مقدار'),points:items.map(x=>({date:x.date||x.label||'',label:x.label||x.date||'',value:Number(x.value)||0}))}];
 }
 function svgFor(d){
- const type=String(d.type||'bar').toLowerCase(),series=normalSeries(d),items=Array.isArray(d.items)?d.items:[];
+ const rawType=String(d.type||'bar').toLowerCase(),type=rawType==='doughnut'?'donut':rawType==='column'?'bar':rawType,series=normalSeries(d),items=Array.isArray(d.items)?d.items:[];
  if(type==='progress'){
   const rows=items.length?items:series[0]?.points||[];
   return '<div class="sv-progress-list">'+rows.map((p,i)=>{const v=Math.max(0,Math.min(100,Number(p.value)||0));return '<div><div class="sv-progress-head"><b>'+esc(p.label||p.date||('مورد '+(i+1)))+'</b><strong>'+v.toLocaleString('fa-IR')+'٪</strong></div><input class="sv-range" type="range" min="0" max="100" value="'+v+'"><div class="sv-track"><span style="width:'+v+'%"></span></div></div>'}).join('')+'</div>';
