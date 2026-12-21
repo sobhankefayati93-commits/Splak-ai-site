@@ -86,7 +86,14 @@ function enhanceChat(){
  });
 }
 if(typeof renderChat==='function'){const base=renderChat;renderChat=function(){base();enhanceChat()}}
-document.addEventListener('input',e=>{const r=e.target.closest('.sv-range');if(!r)return;const wrap=r.parentElement,head=wrap.querySelector('.sv-progress-head strong'),fill=wrap.querySelector('.sv-track span'),v=Math.max(0,Math.min(100,Number(r.value)||0));if(head)head.textContent=v.toLocaleString('fa-IR')+'٪';if(fill)fill.style.width=v+'%'});
+document.addEventListener('input',e=>{
+ const r=e.target.closest('.sv-range');if(!r)return;
+ const wrap=r.parentElement,head=wrap.querySelector('.sv-progress-head strong'),fill=wrap.querySelector('.sv-track span'),v=Math.max(0,Math.min(100,Number(r.value)||0));
+ if(head)head.textContent=v.toLocaleString('fa-IR')+'٪';if(fill)fill.style.width=v+'%';
+ const card=r.closest('.sv-visual-card'),data=card?._chartData,rows=Array.isArray(data?.items)?data.items:[];
+ const index=[...wrap.parentElement.children].indexOf(wrap);
+ if(rows[index]){rows[index].value=v;const editor=card.querySelector('[data-chart-edit="'+index+'"]');if(editor)editor.value=v;if(data.trackDaily===true)saveDaily(data)}
+});
 if(typeof MutationObserver!=='undefined'){const mo=new MutationObserver(()=>enhanceChat());const start=()=>{const host=$('#messages');if(host)mo.observe(host,{childList:true,subtree:true})};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start()}
 function openDB(){return new Promise((ok,no)=>{const q=indexedDB.open('splak-smart-memory',1);q.onupgradeneeded=()=>{if(!q.result.objectStoreNames.contains('memories'))q.result.createObjectStore('memories',{keyPath:'id',autoIncrement:true})};q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})}
 async function addMemory(m){const db=await openDB();return new Promise((ok,no)=>{const q=db.transaction('memories','readwrite').objectStore('memories').add({...m,createdAt:Date.now(),aiSaved:true});q.onsuccess=ok;q.onerror=()=>no(q.error)})}
