@@ -51,7 +51,8 @@ export async function onRequestPost({ request, env }) {
         reasoning_format:"hidden",
         max_completion_tokens:16000,
         temperature:0.2
-      })
+      }),
+      signal:request.signal
     });
     const result = await upstream.json().catch(()=>({}));
     if (!upstream.ok) return providerError(upstream,result);
