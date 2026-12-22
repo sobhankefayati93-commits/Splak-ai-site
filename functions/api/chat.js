@@ -1,4 +1,4 @@
-import { runSearcher } from "../lib/searcher.js";
+import { runSearcher } from "./_lib/searcher.js";
 
 const BASE_SYSTEM = `You are part of Splak AI, a professional, thoughtful AI assistant.
 Reply in the same language as the user. For Persian, write fluent natural Persian script with correct spelling and natural RTL-friendly wording; never use Finglish unless requested.
