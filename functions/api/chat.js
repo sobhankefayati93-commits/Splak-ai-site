@@ -141,7 +141,7 @@ export async function onRequestPost({request,env}) {
   try{
     const latestUserMessage=messages.filter(m=>m.role==="user").at(-1)?.content||"";
     const latestUser=typeof latestUserMessage==="string"?latestUserMessage:
-      latestUserMessage.filter(part=>part?.type==="text").map(part=>part.text||"").join("\\n");
+      latestUserMessage.filter(part=>part?.type==="text").map(part=>part.text||"").join("\n");
     const requestCheckedAt=new Date().toISOString();
     let userTimeZone="UTC";
     try{const candidate=typeof payload.timeZone==="string"?payload.timeZone:"UTC";new Intl.DateTimeFormat("en-US",{timeZone:candidate});userTimeZone=candidate}catch{}
@@ -162,18 +162,18 @@ export async function onRequestPost({request,env}) {
       });
       if(searchResult.status==="success"&&searchResult.results.length){
         const sourceText=searchResult.results.slice(0,8).map((item,index)=>
-          "["+(index+1)+"] "+(item.title||"نتیجهٔ جست‌وجو")+"\\nURL: "+item.url+"\\n"+
+          "["+(index+1)+"] "+(item.title||"نتیجهٔ جست‌وجو")+"\nURL: "+item.url+"\n"+
           String(item.content||"").slice(0,2800)
-        ).join("\\n\\n---\\n\\n");
-        liveSearchContext="\\n\\nTAVILY LIVE SEARCH RESULTS (retrieved for this exact user request on "+requestCheckedAt+"):\\n"+
-          "Use these results as the factual basis for current answers. Cite sources using Markdown links with the exact URLs below. Do not invent citations or facts. If sources conflict or do not answer the question, state the limitation.\\n\\n"+
+        ).join("\n\n---\n\n");
+        liveSearchContext="\n\nTAVILY LIVE SEARCH RESULTS (retrieved for this exact user request on "+requestCheckedAt+"):\n"+
+          "Use these results as the factual basis for current answers. Cite sources using Markdown links with the exact URLs below. Do not invent citations or facts. If sources conflict or do not answer the question, state the limitation.\n\n"+
           sourceText;
       }else{
         console.error("Splak Tavily search did not return results",searchResult.status);
-        liveSearchContext="\\n\\nLIVE SEARCH STATUS: A Tavily search was attempted for this current-information request but returned no usable results. Do not pretend to have verified current facts, and do not invent source links or figures.";
+        liveSearchContext="\n\nLIVE SEARCH STATUS: A Tavily search was attempted for this current-information request but returned no usable results. Do not pretend to have verified current facts, and do not invent source links or figures.";
       }
     }else if(shouldSearch&&!tavilyKey){
-      liveSearchContext="\\n\\nLIVE SEARCH STATUS: Tavily is not configured because the server has no Tavily API key. Do not claim to have searched or verified current facts.";
+      liveSearchContext="\n\nLIVE SEARCH STATUS: Tavily is not configured because the server has no Tavily API key. Do not claim to have searched or verified current facts.";
     }
     const liveClockContext="\\n\\nLIVE SERVER CLOCK (authoritative for this request): exact UTC timestamp "+requestCheckedAt+". User timezone: "+userTimeZone+". User-local current date: "+localToday+". Recalculate from the server clock on EVERY request. Never use a hard-coded date, a training cutoff, or a date copied from an earlier request as today's date.";
     const intentPrompt=intent==="title"?`
