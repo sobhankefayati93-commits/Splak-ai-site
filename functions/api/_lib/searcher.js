@@ -32,7 +32,7 @@ export async function runSearcher({question, groqKey, tavilyKey, model, today, t
       method:"POST",
       headers:{"Authorization":"Bearer "+groqKey,"Content-Type":"application/json"},
       body:JSON.stringify({
-        model:model || "openai/gpt-oss-120b",
+        model:model || "qwen/qwen3.8-27b",
         messages:[
           {role:"system",content:SEARCHER_SYSTEM},
           {role:"user",content:"User question: "+String(question).slice(0,6000)+"\nCurrent date: "+today+"\nUser timezone: "+timeZone+"\nPrepare the Tavily search plan now."}
@@ -59,7 +59,6 @@ export async function runSearcher({question, groqKey, tavilyKey, model, today, t
   for (const query of plan.queries) {
     try {
       const body = {
-        api_key:tavilyKey,
         query,
         search_depth:"advanced",
         topic:plan.topic,
@@ -69,7 +68,7 @@ export async function runSearcher({question, groqKey, tavilyKey, model, today, t
       if (plan.topic === "news" && plan.time_range) body.time_range = plan.time_range;
       const response = await fetch("https://api.tavily.com/search",{
         method:"POST",
-        headers:{"Content-Type":"application/json"},
+        headers:{"Content-Type":"application/json","Authorization":"Bearer "+tavilyKey},
         body:JSON.stringify(body),
         signal
       });
