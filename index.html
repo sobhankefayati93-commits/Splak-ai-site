@@ -326,8 +326,8 @@ function markdown(t,mode='chat'){let x=esc(t);x=x.replace(/```([\w+-]*)\n([\s\S]
  const lines=x.split('\n');let out=[],para=[],list=[];
  const fp=()=>{if(para.length){out.push('<p>'+para.join('<br>')+'</p>');para=[]}};
  const fl=()=>{if(list.length){out.push('<ul>'+list.map(a=>'<li>'+a+'</li>').join('')+'</ul>');list=[]}};
- const cells=line=>line.trim().replace(/^\\|/,'').replace(/\\|$/,'').split('|').map(v=>v.trim());
- const isTableSep=line=>/^\\|?\\s*:?-{3,}:?\\s*(\\|\\s*:?-{3,}:?\\s*)+\\|?$/.test(line.trim());
+ const cells=line=>line.trim().replace(/^\|/,'').replace(/\|$/,'').split('|').map(v=>v.trim());
+ const isTableSep=line=>/^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?$/.test(line.trim());
  for(let i=0;i<lines.length;i++){
   const l=lines[i];
   if(i+1<lines.length&&l.includes('|')&&isTableSep(lines[i+1])){
