@@ -400,7 +400,7 @@ function renderStudio(){
  function resetButton(){studioBusy=false;generate.disabled=false;generate.innerHTML=I('wave')+' ساخت و پخش صدا'}
  function listDeviceVoices(){if(!('speechSynthesis'in window))return[];return speechSynthesis.getVoices().filter(v=>/^fa([_-]|$)/i.test(v.lang)||/persian|فارسی/i.test(v.name))}
  function syncStudio(){
-  const lang=langEl.value;faControls.hidden=lang!=='fa';
+  const lang=langEl.value;faControls.hidden=lang!=='fa';document.getElementById('studioDownload').hidden=lang==='fa';
   if(lang==='fa'){
    const found=listDeviceVoices();voiceEl.innerHTML='<option value="">صدای پیش‌فرض فارسی</option>'+found.map((v,i)=>'<option value="'+i+'">'+esc(v.name+' · '+v.lang)+'</option>').join('');
    hint.textContent=found.length?'چند صدای فارسی روی دستگاه پیدا شد؛ می‌توانی یکی را انتخاب کنی.':'صدای فارسی از موتور گفتار دستگاه استفاده می‌کند؛ اگر صدایی پیدا نشد، زبان فارسی را در تنظیمات دستگاه نصب کن.';
