@@ -200,6 +200,27 @@ body{background:radial-gradient(ellipse at 82% -12%,color-mix(in srgb,var(--bl) 
 @media(max-width:900px){.top{padding-block:8px}.side{box-shadow:0 0 45px -18px rgba(0,0,0,.4)}}
 @media(max-width:600px){.top{min-height:58px}.box{border-radius:21px}.studio-shell{margin:4px auto}.studio-hero h1{font-size:26px!important}}
 @media(prefers-reduced-motion:reduce){.studio-hero:before{animation:none}}
+
+/* Evolution 1.0: readable real tables and Audio Lab controls */
+.md-table-wrap{max-width:100%;overflow-x:auto;margin:12px 0;border:1px solid var(--line);border-radius:14px;background:var(--sf)}
+.md-table{min-width:420px;width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
+.md-table th{background:var(--soft);font-weight:800;white-space:nowrap;padding:11px 13px}
+.md-table td{padding:10px 13px;border-top:1px solid var(--line);vertical-align:top}
+.md-table tbody tr:nth-child(even){background:color-mix(in srgb,var(--soft) 42%,var(--sf))}
+.studio-pro-shell{grid-template-columns:1fr;max-width:1040px;gap:16px}
+.studio-pro-hero{min-height:230px;padding:28px 30px;background:radial-gradient(circle at 12% 18%,#8b5cf655,transparent 34%),radial-gradient(circle at 88% 85%,#36b7ff33,transparent 32%),linear-gradient(125deg,#0d1838,#203c76 62%,#44347e)}
+.studio-live-wave{height:104px;gap:4px;max-width:660px;justify-content:center}
+.studio-live-wave i{width:5px;animation:studioWave 1.15s ease-in-out infinite alternate;animation-delay:calc(var(--h)*-0.008s);transform-origin:center}
+@keyframes studioWave{from{transform:scaleY(.28);opacity:.55}to{transform:scaleY(1);opacity:1}}
+.studio-pro-card{gap:15px;padding:22px}
+.studio-select-row{flex-wrap:wrap}
+.studio-controls{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+.studio-control{display:grid;gap:7px;font-size:12px}.studio-control label{display:flex;justify-content:space-between;gap:8px}.studio-control input{width:100%;accent-color:var(--bl)}
+.studio-generate{min-height:48px}
+.studio-playback-actions{align-items:center}
+.studio-playback-actions .btn{flex:1;justify-content:center;min-width:100px}
+.studio-preview{min-height:170px}
+@media(max-width:600px){.studio-pro-hero{padding:20px}.studio-controls{grid-template-columns:1fr}.studio-pro-card{padding:15px}.studio-live-wave{gap:3px}.studio-live-wave i{width:3px}}
 </style>
 </head>
 <body>
@@ -302,7 +323,24 @@ function newChat(){let c={id:uid(),number:nextChatNumber(),title:'گفت‌وگ�
 function show(v){page=v;const target=({chat:'v-chat',settings:'v-settings',plans:'v-plans',studio:'v-studio'})[v]||'v-list';$$('.view').forEach(x=>x.classList.toggle('on',x.id===target));$$('.nv[data-go]').forEach(x=>x.classList.toggle('on',x.dataset.go===v));$('#app').classList.remove('open');$('#ttl').textContent=({chat:active()?.title||'گفت‌وگوی جدید',list:'',pinned:'پیام‌های سنجاق‌شده',library:'کتابخانه',uploaded:'فایل‌های گفتگو',archived:'گفت‌وگوهای بایگانی‌شده',settings:'تنظیمات',plans:'اشتراک من',studio:'Splak Studio'})[v]||'Splak AI';$('#topDots').style.visibility=v==='chat'?'visible':'hidden';if(v==='settings')renderSettings();else if(v==='plans')renderPlans();else if(v==='studio')renderStudio();else if(v!=='chat')renderList(v)}
 function renderHistory(){const q=$('#q').value.trim().toLowerCase();const visible=chats.filter(c=>!c.archived&&c.title.toLowerCase().includes(q));$('#hist').innerHTML=visible.length?visible.map(c=>`<div class="ci ${c.id===activeId?'on':''}" data-chat="${c.id}"><span>${esc(c.title)}</span><button class="dt vis" data-chatmenu="${c.id}" aria-label="گزینه‌ها">${I('dots')}</button></div>`).join(''):'<div class="mu sm" style="padding:12px">گفت‌وگویی وجود ندارد.</div>'}
 function markdown(t,mode='chat'){let x=esc(t);x=x.replace(/```([\w+-]*)\n([\s\S]*?)```/g,(_,l,c)=>{if(mode==='code'){const lang=(l||'text').toLowerCase();return `<section class="splak-code-card" data-code-lang="${esc(lang)}"><header class="splak-code-head"><b>${esc(lang.toUpperCase())}</b><div class="splak-code-actions"><button class="btn" data-code-action="copy">کپی</button><button class="btn" data-code-action="preview">پیش‌نمایش</button><button class="btn" data-code-action="run">اجرا</button><button class="btn" data-code-action="download">دانلود کد</button><button class="btn" data-code-action="download-text">دانلود TXT</button><button class="btn" data-code-action="download-json">دانلود JSON</button></div></header><textarea class="splak-code-editor" spellcheck="false" aria-label="ویرایش کد">${c}</textarea><div class="splak-code-preview" hidden><iframe title="پیش‌نمایش کد" sandbox="allow-scripts"></iframe></div></section>`}return `<pre><code data-lang="${l}">${c}</code></pre>`});x=x.replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/^### (.*)$/gm,'<h3>$1</h3>').replace(/^## (.*)$/gm,'<h2>$1</h2>').replace(/^# (.*)$/gm,'<h1>$1</h1>').replace(/^&gt; (.*)$/gm,'<blockquote>$1</blockquote>').replace(/!\[([^\]]*)\]\((https:\/\/[^\s)]+)\)/g,'<img src="$2" alt="$1" loading="lazy">').replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
- const lines=x.split('\n');let out=[],para=[],list=[];const fp=()=>{if(para.length){out.push('<p>'+para.join('<br>')+'</p>');para=[]}},fl=()=>{if(list.length){out.push('<ul>'+list.map(a=>'<li>'+a+'</li>').join('')+'</ul>');list=[]}};for(const l of lines){if(/^<pre>/.test(l)||/^<h[1-3]>/.test(l)||/^<blockquote>/.test(l)){fp();fl();out.push(l)}else if(/^[-*] /.test(l)){fp();list.push(l.slice(2))}else if(!l.trim()){fp();fl()}else{fl();para.push(l)}}fp();fl();return out.join('')}
+ const lines=x.split('\n');let out=[],para=[],list=[];
+ const fp=()=>{if(para.length){out.push('<p>'+para.join('<br>')+'</p>');para=[]}};
+ const fl=()=>{if(list.length){out.push('<ul>'+list.map(a=>'<li>'+a+'</li>').join('')+'</ul>');list=[]}};
+ const cells=line=>line.trim().replace(/^\\|/,'').replace(/\\|$/,'').split('|').map(v=>v.trim());
+ const isTableSep=line=>/^\\|?\\s*:?-{3,}:?\\s*(\\|\\s*:?-{3,}:?\\s*)+\\|?$/.test(line.trim());
+ for(let i=0;i<lines.length;i++){
+  const l=lines[i];
+  if(i+1<lines.length&&l.includes('|')&&isTableSep(lines[i+1])){
+   fp();fl();const heads=cells(l),rows=[];i+=2;
+   while(i<lines.length&&lines[i].includes('|')&&lines[i].trim()){rows.push(cells(lines[i]));i++}
+   i--;
+   out.push('<div class="md-table-wrap"><table class="md-table"><thead><tr>'+heads.map(v=>'<th>'+v+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+heads.map((_,j)=>'<td>'+(row[j]||'')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>');
+  }else if(/^<pre>/.test(l)||/^<h[1-3]>/.test(l)||/^<blockquote>/.test(l)){fp();fl();out.push(l)}
+  else if(/^[-*] /.test(l)){fp();list.push(l.slice(2))}
+  else if(!l.trim()){fp();fl()}
+  else{fl();para.push(l)}
+ }
+ fp();fl();return out.join('')}
 function renderChat(){const c=active();if(!c||!c.messages.length){msgHost.innerHTML=`<div class="hero"><div class="orb">${I('spark')}</div><h1>به <em>Splak AI</em> خوش آمدی</h1><p>یک گفت‌وگو را شروع کن؛ اسپلک به‌صورت خودکار قابلیت مناسب را انتخاب می‌کند.</p><div class="cards">${Object.entries(MODELS).map(([k,v])=>`<div class="card" style="--c:${v[2]}"><span class="mico">${modelIcon(k)}</span><span><b>Splak ${v[0]}</b><span class="k">${v[1]}</span><p>${k==='falcon'?'پاسخ‌گویی، آموزش، تحلیل و بررسی تصویر':k==='syntra'?'کدنویسی و ساخت فایل‌های واقعی':'این سرویس هنوز به ارائه‌دهنده متصل نشده است.'}</p></span></div>`).join('')}</div></div>`;return}
  msgHost.innerHTML=c.messages.map((m,i)=>{const user=m.role==='user';const pinned=m.pinned;const files=(m.files||[]).map(f=>`<span class="chipb">${I('file')}${esc(f.name)}</span>`).join('');const created=(m.createdFiles||[]).map(id=>{const f=library.find(x=>x.id===id);return f?`<div class="card fc" style="margin-top:10px"><div class="fx g12"><span class="tile">${I('file')}</span><div style="flex:1;min-width:0"><b dir="ltr">${esc(f.name)}</b><div class="mu sm">${esc(f.language||'file')} · ${fmt(f.content.length)} chars</div></div></div><div class="acts"><button class="btn" data-preview-inline="${f.id}">پیش‌نمایش همین‌جا</button><button class="btn" data-download="${f.id}">دانلود فایل اصلی</button><button class="btn" data-download-text="${f.id}">دانلود TXT</button><button class="btn" data-download-json="${f.id}">دانلود JSON</button></div><div data-file-preview="${f.id}" class="file-inline-preview" hidden></div></div>`:''}).join('');return `<div class="${user?'um':'am'}"><div>${user?esc(m.text):markdown(m.text||'',m.outputMode||'chat')}${files?`<div class="acts" style="margin-top:8px">${files}</div>`:''}${created}</div><div class="acts" style="margin-top:5px"><button class="ib" style="width:30px;height:30px" data-pinmsg="${c.id}:${i}" title="${pinned?'برداشتن سنجاق':'سنجاق پیام'}">${I('pin')}</button>${!user?`<button class="ib" style="width:30px;height:30px" data-copy="${c.id}:${i}" title="کپی">${I('copy')}</button><button class="ib" style="width:30px;height:30px" data-speak="${i}" title="خواندن با صدا">${I('speaker')}</button>`:''}</div></div>`}).join('');if(settingState().autoScroll!==false)$('#chatScroll').scrollTop=$('#chatScroll').scrollHeight}
 function fmt(n){return n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(1)+' MB'}
@@ -328,31 +366,83 @@ async function send(){const text=input.value.trim();if(Date.now()<rateLimitUntil
 let studioAudioUrl=null,studioBusy=false;
 function renderStudio(){
  const host=document.getElementById('studioBox');if(!host)return;
- host.innerHTML=`<div class="studio-shell">
- <section class="studio-hero"><span class="tag v" style="background:#ffffff20;color:#fff">SPLAK AUDIO LAB</span><h1 style="font-size:30px;margin-top:12px">Splak Studio</h1><p style="opacity:.82;max-width:520px">متن‌هایت را به گفتار تبدیل کن؛ صدا بساز، گوش بده و فایل صوتی بگیر.</p>
- <div class="studio-wave">${Array.from({length:35},(_,i)=>'<i style="--h:'+([18,30,44,25,58,36,72,30,48,20,62,38,78,26,52,34,68,22,44,30,58,24,72,35,48,20,62,32,54,24,70,38,50,22,42][i])+'px"></i>').join('')}</div>
- <div class="fx g8" style="flex-wrap:wrap"><span class="tag" style="background:#ffffff20;color:#fff">تبدیل متن به صدا</span><span class="tag" style="background:#ffffff20;color:#fff">خروجی WAV</span><span class="tag" style="background:#ffffff20;color:#fff">چندزبانه</span></div></section>
- <section class="card studio-card"><div class="sh"><span class="t">${I('wave')}</span>ساخت صدای جدید</div>
- <label class="b6" for="studioText">متن موردنظر</label><textarea id="studioText" class="studio-field" maxlength="200" placeholder="متنت را اینجا بنویس… (حداکثر ۲۰۰ نویسه برای مدل Groq)"></textarea>
- <div class="fx g8" style="justify-content:space-between"><label class="sm mu" for="studioLang">زبان و مدل صدا</label><span class="sm mu" id="studioCount">۰ / ۲۰۰</span></div>
- <div class="fx g8"><select id="studioLang" class="studio-select" style="flex:1"><option value="fa">فارسی</option><option value="en">English</option><option value="ar">العربية</option></select><select id="studioVoice" class="studio-select" style="flex:1"></select></div>
- <div class="studio-note" id="studioHint">صدای فارسی از قابلیت گفتار دستگاه استفاده می‌کند؛ در دسترس بودن صدا به مرورگر و زبان‌های نصب‌شده بستگی دارد. مدل رسمی Groq فعلاً فارسی را در فهرست زبان‌های TTS خود ندارد.</div>
- <button class="btn g" id="studioGenerate" style="justify-content:center;padding:12px">${I('wave')}<span>ساخت و پخش صدا</span></button>
- <div class="studio-preview" id="studioPreview"><div><div class="orbicon">${I('speaker')}</div><b>استودیوی صدای Splak آماده است</b><p class="sm mu">متن را وارد کن و روی ساخت صدا بزن.</p></div></div>
- <audio id="studioPlayer" class="studio-audio" controls hidden></audio>
- <div class="studio-actions" id="studioDownloads" hidden><button class="btn" id="studioDownload">${I('download')} دانلود فایل صوتی</button><button class="btn" id="studioAgain">${I('play')} پخش دوباره</button></div>
- </section></div>`;
- const textEl=document.getElementById('studioText'),langEl=document.getElementById('studioLang'),voiceEl=document.getElementById('studioVoice'),hint=document.getElementById('studioHint'),count=document.getElementById('studioCount'),preview=document.getElementById('studioPreview'),player=document.getElementById('studioPlayer'),generate=document.getElementById('studioGenerate'),downloads=document.getElementById('studioDownloads');
+ host.innerHTML=`<div class="studio-shell studio-pro-shell">
+  <section class="studio-hero studio-pro-hero">
+   <span class="tag v" style="background:#ffffff20;color:#fff">SPLAK AUDIO LAB · EVOLUTION 1.0</span>
+   <h1 style="font-size:30px;margin-top:12px">استودیوی صدای Splak</h1>
+   <p style="opacity:.86;max-width:600px">متن را به گفتار تبدیل کن، صدا را تنظیم کن و خروجی بگیر.</p>
+   <div class="studio-wave studio-live-wave" aria-hidden="true">${Array.from({length:43},(_,i)=>'<i style="--h:'+([18,30,44,25,58,36,72,30,48,20,62,38,78,26,52,34,68,22,44,30,58,24,72,35,48,20,62,32,54,24,70,38,50,22,42,64,28,52,34,70,24,46,32][i])+'px"></i>').join('')}</div>
+   <div class="fx g8" style="flex-wrap:wrap"><span class="tag" style="background:#ffffff20;color:#fff">فارسی · صدای دستگاه</span><span class="tag" style="background:#ffffff20;color:#fff">English · WAV</span><span class="tag" style="background:#ffffff20;color:#fff">العربية · WAV</span></div>
+  </section>
+  <section class="card studio-card studio-pro-card">
+   <div class="sh"><span class="t">${I('wave')}</span>ساخت صدای جدید</div>
+   <label class="b6" for="studioText">متن موردنظر</label>
+   <textarea id="studioText" class="studio-field" maxlength="200" placeholder="متنت را اینجا بنویس… (حداکثر ۲۰۰ نویسه)"></textarea>
+   <div class="fx g8" style="justify-content:space-between"><label class="sm mu" for="studioLang">زبان</label><span class="sm mu" id="studioCount">۰ / ۲۰۰</span></div>
+   <div class="fx g8 studio-select-row"><select id="studioLang" class="studio-select" style="flex:1"><option value="fa">فارسی</option><option value="en">English</option><option value="ar">العربية</option></select><select id="studioVoice" class="studio-select" style="flex:1" aria-label="انتخاب صدا"></select></div>
+   <div id="studioPersianControls" class="studio-controls">
+    <div class="studio-control"><label for="studioRate">سرعت گفتار <b id="studioRateValue">۱٫۰×</b></label><input id="studioRate" type="range" min="0.7" max="1.3" step="0.05" value="1"></div>
+    <div class="studio-control"><label for="studioPitch">زیر و بمی صدا <b id="studioPitchValue">۱٫۰</b></label><input id="studioPitch" type="range" min="0.7" max="1.3" step="0.05" value="1"></div>
+   </div>
+   <div class="studio-note" id="studioHint">صدای فارسی از موتور گفتار دستگاه استفاده می‌کند. صداهای قابل انتخاب به دستگاه و مرورگر بستگی دارند.</div>
+   <button class="btn g studio-generate" id="studioGenerate" style="justify-content:center;padding:13px">${I('wave')}<span>ساخت و پخش صدا</span></button>
+   <div class="studio-preview" id="studioPreview"><div><div class="orbicon">${I('speaker')}</div><b>استودیوی صدای Splak آماده است</b><p class="sm mu">متن را وارد کن و روی ساخت صدا بزن.</p></div></div>
+   <audio id="studioPlayer" class="studio-audio" controls hidden></audio>
+   <div class="studio-actions studio-playback-actions" id="studioDownloads" hidden>
+    <button class="btn" id="studioPause">${I('pause')} مکث</button><button class="btn" id="studioResume">${I('play')} ادامه</button><button class="btn red" id="studioStop">${I('x')} توقف</button>
+    <button class="btn" id="studioDownload">${I('download')} دانلود WAV</button>
+   </div>
+  </section>
+ </div>`;
+ const textEl=document.getElementById('studioText'),langEl=document.getElementById('studioLang'),voiceEl=document.getElementById('studioVoice'),hint=document.getElementById('studioHint'),count=document.getElementById('studioCount'),preview=document.getElementById('studioPreview'),player=document.getElementById('studioPlayer'),generate=document.getElementById('studioGenerate'),downloads=document.getElementById('studioDownloads'),faControls=document.getElementById('studioPersianControls');
  const voices={en:[['autumn','Autumn'],['diana','Diana'],['hannah','Hannah'],['austin','Austin'],['daniel','Daniel'],['troy','Troy']],ar:[['abdullah','عبدالله'],['fahad','فهد'],['sultan','سلطان'],['lulwa','لولوة'],['noura','نورة'],['aisha','عائشة']]};
- function syncStudio(){const lang=langEl.value;voiceEl.innerHTML=(lang==='fa'?[['device','صدای دستگاه']]:voices[lang]).map(([v,n])=>'<option value="'+v+'">'+n+'</option>').join('');hint.textContent=lang==='fa'?'صدای فارسی از قابلیت گفتار دستگاه استفاده می‌کند؛ کیفیت و وجود صدای فارسی به مرورگر و زبان‌های نصب‌شده بستگی دارد. مدل رسمی Groq فعلاً فارسی را در فهرست زبان‌های TTS خود ندارد.':lang==='ar'?'مدل Groq Orpheus با گویش عربی سعودی و چند صدای مختلف استفاده می‌شود.':'مدل Groq Orpheus انگلیسی با چند صدای قابل انتخاب استفاده می‌شود.';}
- textEl.oninput=()=>count.textContent=textEl.value.length.toLocaleString('fa-IR')+' / ۲۰۰';langEl.onchange=syncStudio;syncStudio();
- generate.onclick=async()=>{const text=textEl.value.trim();if(!text){toast('اول متن را بنویس.');return}if(studioBusy)return;studioBusy=true;generate.disabled=true;generate.innerHTML='<span class="spin"></span> در حال ساخت صدا…';preview.classList.add('busy');preview.innerHTML='<div><div class="studio-wave">'+Array.from({length:21},(_,i)=>'<i style="--h:'+([18,34,55,26,70,42,60,24,48,68,30,58,20,72,38,54,24,64,32,50,22][i])+'px"></i>').join('')+'</div><b>در حال ساخت صدای تو…</b><p class="sm mu">استودیو در حال آماده‌سازی فایل صوتی است.</p></div>';downloads.hidden=true;player.hidden=true;
- try{if(langEl.value==='fa'){if(!('speechSynthesis'in window))throw new Error('گفتار فارسی در این مرورگر پشتیبانی نمی‌شود.');speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='fa-IR';const voicesAvailable=speechSynthesis.getVoices();const faVoice=voicesAvailable.find(v=>/^fa/i.test(v.lang));if(faVoice)u.voice=faVoice;u.onstart=()=>{preview.classList.remove('busy');preview.innerHTML='<div><div class="orbicon">'+I('speaker')+'</div><b>در حال پخش صدای فارسی</b><p class="sm mu">صدای دستگاه شما استفاده می‌شود.</p></div>'};u.onend=()=>{studioBusy=false;generate.disabled=false;generate.innerHTML=I('wave')+' ساخت و پخش صدا';preview.classList.remove('busy')};u.onerror=()=>{studioBusy=false;generate.disabled=false;generate.innerHTML=I('wave')+' ساخت و پخش صدا';preview.classList.remove('busy');toast('پخش صدای فارسی ناموفق بود؛ صدای فارسی دستگاه را بررسی کن.')};speechSynthesis.speak(u);return}
- const res=await fetch('/api/speech',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,language:lang,voice:voiceEl.value})});if(!res.ok){let msg='ساخت فایل صوتی ناموفق بود.';try{const d=await res.json();msg=d.error||msg}catch{}throw new Error(msg)}
- const blob=await res.blob();if(studioAudioUrl)URL.revokeObjectURL(studioAudioUrl);studioAudioUrl=URL.createObjectURL(blob);player.src=studioAudioUrl;player.hidden=false;downloads.hidden=false;preview.classList.remove('busy');preview.innerHTML='<div><div class="orbicon">'+I('check')+'</div><b>فایل صوتی آماده شد!</b><p class="sm mu">می‌توانی پخش کنی یا فایل WAV را دانلود کنی.</p></div>';await player.play().catch(()=>{});document.getElementById('studioDownload').onclick=()=>{const a=document.createElement('a');a.href=studioAudioUrl;a.download='splak-studio-'+langEl.value+'.wav';a.click()};document.getElementById('studioAgain').onclick=()=>{player.currentTime=0;player.play()};
- }catch(err){console.error('Splak Studio TTS:',err);preview.classList.remove('busy');preview.innerHTML='<div><div class="orbicon">'+I('alert')+'</div><b>ساخت صدا انجام نشد</b><p class="sm mu">'+esc(err.message||'چند لحظه بعد دوباره تلاش کن.')+'</p></div>'}
- finally{studioBusy=false;generate.disabled=false;generate.innerHTML=I('wave')+' ساخت و پخش صدا'}
+ let localUtterance=null,localPlaying=false;
+ function resetButton(){studioBusy=false;generate.disabled=false;generate.innerHTML=I('wave')+' ساخت و پخش صدا'}
+ function listDeviceVoices(){if(!('speechSynthesis'in window))return[];return speechSynthesis.getVoices().filter(v=>/^fa([_-]|$)/i.test(v.lang)||/persian|فارسی/i.test(v.name))}
+ function syncStudio(){
+  const lang=langEl.value;faControls.hidden=lang!=='fa';
+  if(lang==='fa'){
+   const found=listDeviceVoices();voiceEl.innerHTML='<option value="">صدای پیش‌فرض فارسی</option>'+found.map((v,i)=>'<option value="'+i+'">'+esc(v.name+' · '+v.lang)+'</option>').join('');
+   hint.textContent=found.length?'چند صدای فارسی روی دستگاه پیدا شد؛ می‌توانی یکی را انتخاب کنی.':'صدای فارسی از موتور گفتار دستگاه استفاده می‌کند؛ اگر صدایی پیدا نشد، زبان فارسی را در تنظیمات دستگاه نصب کن.';
+  }else{
+   voiceEl.innerHTML=voices[lang].map(([v,n])=>'<option value="'+v+'">'+n+'</option>').join('');
+   hint.textContent=lang==='ar'?'مدل Orpheus با گویش عربی سعودی و صدای انتخابی، فایل WAV می‌سازد.':'مدل Orpheus انگلیسی با صدای انتخابی، فایل WAV می‌سازد.';
+  }
+ }
+ textEl.oninput=()=>count.textContent=textEl.value.length.toLocaleString('fa-IR')+' / ۲۰۰';
+ langEl.onchange=()=>{if(studioBusy)stopStudio();syncStudio()};
+ if('speechSynthesis'in window)speechSynthesis.onvoiceschanged=()=>{if(langEl.value==='fa')syncStudio()};
+ syncStudio();
+ const rate=document.getElementById('studioRate'),pitch=document.getElementById('studioPitch');
+ rate.oninput=()=>document.getElementById('studioRateValue').textContent=Number(rate.value).toLocaleString('fa-IR',{maximumFractionDigits:2})+'×';
+ pitch.oninput=()=>document.getElementById('studioPitchValue').textContent=Number(pitch.value).toLocaleString('fa-IR',{maximumFractionDigits:2});
+ function stopStudio(){if('speechSynthesis'in window)speechSynthesis.cancel();if(player)player.pause();localUtterance=null;localPlaying=false;resetButton();preview.classList.remove('busy');preview.innerHTML='<div><div class="orbicon">'+I('stop')+'</div><b>پخش متوقف شد</b><p class="sm mu">هر زمان خواستی می‌توانی دوباره بسازی.</p></div>'}
+ document.getElementById('studioPause').onclick=()=>{if(langEl.value==='fa'){if(speechSynthesis.speaking)speechSynthesis.pause()}else player.pause()};
+ document.getElementById('studioResume').onclick=()=>{if(langEl.value==='fa'){if(speechSynthesis.paused)speechSynthesis.resume()}else player.play().catch(()=>{})};
+ document.getElementById('studioStop').onclick=stopStudio;
+ generate.onclick=async()=>{
+  const text=textEl.value.trim();if(!text){toast('اول متن را بنویس.');return}if(studioBusy)return;
+  stopStudio();studioBusy=true;generate.disabled=true;generate.innerHTML='<span class="spin"></span> در حال ساخت صدا…';downloads.hidden=true;player.hidden=true;preview.classList.add('busy');
+  preview.innerHTML='<div><div class="studio-wave">'+Array.from({length:25},(_,i)=>'<i style="--h:'+([18,34,55,26,70,42,60,24,48,68,30,58,20,72,38,54,24,64,32,50,22,46,30,60,25][i])+'px"></i>').join('')+'</div><b>در حال آماده‌سازی صدا…</b><p class="sm mu">لطفاً چند لحظه صبر کن.</p></div>';
+  try{
+   if(langEl.value==='fa'){
+    if(!('speechSynthesis'in window))throw new Error('گفتار فارسی در این مرورگر پشتیبانی نمی‌شود.');
+    const u=new SpeechSynthesisUtterance(text);u.lang='fa-IR';u.rate=Number(rate.value);u.pitch=Number(pitch.value);
+    const available=listDeviceVoices(),selected=voiceEl.value===''?null:available[Number(voiceEl.value)];if(selected)u.voice=selected;
+    localUtterance=u;localPlaying=true;
+    u.onstart=()=>{preview.classList.remove('busy');preview.innerHTML='<div><div class="orbicon">'+I('speaker')+'</div><b>در حال پخش صدای فارسی</b><p class="sm mu">'+esc(selected?.name||'صدای پیش‌فرض دستگاه')+'</p></div>';downloads.hidden=false};
+    u.onend=()=>{localPlaying=false;resetButton();preview.classList.remove('busy');preview.querySelector('b').textContent='پخش صدا تمام شد.'};
+    u.onerror=()=>{localPlaying=false;resetButton();preview.classList.remove('busy');toast('پخش صدای فارسی ناموفق بود؛ صدای فارسی دستگاه را بررسی کن.')};
+    speechSynthesis.speak(u);return;
+   }
+   const res=await fetch('/api/speech',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,language:langEl.value,voice:voiceEl.value})});
+   if(!res.ok){let msg='ساخت فایل صوتی ناموفق بود.';try{const d=await res.json();msg=d.error||msg}catch{}throw new Error(msg)}
+   const blob=await res.blob();if(studioAudioUrl)URL.revokeObjectURL(studioAudioUrl);studioAudioUrl=URL.createObjectURL(blob);player.src=studioAudioUrl;player.hidden=false;downloads.hidden=false;preview.classList.remove('busy');preview.innerHTML='<div><div class="orbicon">'+I('check')+'</div><b>فایل صوتی آماده شد!</b><p class="sm mu">می‌توانی پخش کنی، مکث کنی یا WAV را دانلود کنی.</p></div>';await player.play().catch(()=>{});
+   document.getElementById('studioDownload').onclick=()=>{const a=document.createElement('a');a.href=studioAudioUrl;a.download='splak-studio-'+langEl.value+'.wav';a.click()};
+  }catch(err){console.error('Splak Studio TTS:',err);preview.classList.remove('busy');preview.innerHTML='<div><div class="orbicon">'+I('alert')+'</div><b>ساخت صدا انجام نشد</b><p class="sm mu">'+esc(err.message||'چند لحظه بعد دوباره تلاش کن.')+'</p></div>'}
+  finally{if(langEl.value!=='fa'||!localPlaying)resetButton()}
  };
+ if('speechSynthesis'in window)speechSynthesis.cancel();
 }
 function renderList(k){let title='',items=[];if(k==='library'){title='کتابخانه';items=library.slice().reverse().map(f=>({title:f.name,sub:`${f.language||'file'} · ${fmt(f.content.length)}`,id:f.id,kind:'file'}))}else if(k==='pinned'){title='پیام‌های سنجاق‌شده از همهٔ گفتگوها';items=chats.flatMap(c=>c.messages.map((m,i)=>m.pinned?({title:(m.text||'پیام پیوست‌شده').slice(0,150),sub:c.title,id:c.id+':'+i,kind:'message'}):[])).filter(Boolean)}else if(k==='archived'){title='گفت‌وگوهای بایگانی‌شده';items=chats.filter(c=>c.archived).map(c=>({title:c.title,sub:'گفت‌وگو',id:c.id,kind:'chat'}))}else if(k==='uploaded'){title='فایل‌های پیوست‌شده در گفتگوها';items=chats.flatMap(c=>c.messages.flatMap(m=>(m.files||[]).map(f=>({title:f.name,sub:c.title,kind:'upload'}))))}else{title='اشتراک من';items=[]}
  $('#listBox').innerHTML=`<div class="wrap"><div class="fx g12" style="margin:10px 0 18px"><span class="tile" style="width:44px;height:44px;background:var(--soft)">${I(k==='library'?'library':k==='pinned'?'pin':k==='archived'?'archive':'file')}</span><b style="font-size:22px">${title}</b></div>${items.length?items.map(x=>`<div class="card fx g12" style="padding:12px 16px;margin-bottom:10px"><div style="flex:1;min-width:0"><div class="b6" style="overflow-wrap:anywhere">${esc(x.title)}</div><div class="mu sm">${esc(x.sub||'')}</div></div>${x.kind==='file'?`<button class="ib" data-preview="${x.id}">${I('eye')}</button><button class="ib" data-download="${x.id}">${I('download')}</button>`:x.kind==='message'?`<button class="btn" data-openmsg="${x.id}">باز کردن</button>`:x.kind==='chat'?`<button class="btn" data-unarchive="${x.id}">بازگردانی</button>`:''}</div>`).join(''):'<div class="card" style="padding:22px;text-align:center;color:var(--mu)">هنوز موردی اینجا وجود ندارد.</div>'}</div>`}
