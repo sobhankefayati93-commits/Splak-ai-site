@@ -24,33 +24,29 @@ function parsePlan(raw, question, today) {
   }
 }
 
-export async function runSearcher({question, groqKey, tavilyKey, model, today, timeZone, signal}) {
+export async function runSearcher({question, geminiKey, tavilyKey, model, today, timeZone, signal}) {
   if (!tavilyKey) return {status:"unavailable_missing_search_key", results:[], plan:null};
   let plan;
   try {
-    const planner = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+    const planner = await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model||"gemini-3.5-flash-lite")+":generateContent", {
       method:"POST",
-      headers:{"Authorization":"Bearer "+groqKey,"Content-Type":"application/json"},
+      headers:{"x-goog-api-key":geminiKey,"Content-Type":"application/json"},
       body:JSON.stringify({
-        model:model || "qwen/qwen3.8-27b",
-        messages:[
-          {role:"system",content:SEARCHER_SYSTEM},
-          {role:"user",content:"User question: "+String(question).slice(0,6000)+"\nCurrent date: "+today+"\nUser timezone: "+timeZone+"\nPrepare the Tavily search plan now."}
-        ],
-        reasoning_effort:"medium",
-        max_completion_tokens:700
+        systemInstruction:{parts:[{text:SEARCHER_SYSTEM}]},
+        contents:[{role:"user",parts:[{text:"User question: "+String(question).slice(0,6000)+"\\nCurrent date: "+today+"\\nUser timezone: "+timeZone+"\\nPrepare the Tavily search plan now."}]}],
+        generationConfig:{maxOutputTokens:700,thinkingConfig:{thinkingLevel:"LOW"}}
       }),
       signal
     });
     const data = await planner.json().catch(()=>({}));
     if (!planner.ok) {
-      console.error("Splak Searcher planner failed",planner.status,data?.error?.message||"unknown");
+      console.error("Splak Searcher Gemini planner failed",planner.status,data?.error?.message||"unknown");
       return {status:"query_planner_error_"+planner.status,results:[],plan:null};
     }
-    const raw = data?.choices?.[0]?.message?.content || "";
+    const raw = (data?.candidates?.[0]?.content?.parts||[]).filter(part=>typeof part.text==="string").map(part=>part.text).join("");
     plan = parsePlan(raw,question,today);
   } catch(error) {
-    console.error("Splak Searcher planner request failed",error);
+    console.error("Splak Searcher Gemini planner request failed",error);
     return {status:"query_planner_network_error",results:[],plan:null};
   }
 
