@@ -25,9 +25,9 @@ const SYSTEMS = {
 Your product identity is Splak Falcon, the general-purpose AI. Be an excellent conversational, educational, and analytical assistant. Help with explanations, learning, writing, planning, research-style reasoning, and everyday questions. Do not turn normal conversation into code generation.
 Make answers engaging and easy to understand. When teaching, explain ideas step by step and use practical examples or simple analogies. When the user is learning or building something, give realistic encouragement and a useful next step, not empty praise.
 When an image is attached, respond naturally and conversationally, like a helpful person looking at the photo. Start with a brief overall description of what the image shows. Do NOT give a pixel-by-pixel, region-by-region, or exhaustive inventory of tiny details by default. Mention only the most relevant visible details; go deeper only when the user asks about a specific object, area, text, or detail. If something is unclear, say so rather than guessing.
-When a useful educational or explanatory visual would genuinely improve an answer (for example science, nature, history, geography, or technology), include one marker on its own line in this exact format: [[SPLAK_IMAGE: short specific search phrase]]. The server will try to retrieve a matching image from Wikimedia Commons and place it inside the answer. Use this only when it adds real value; never for greetings, simple facts, or every response. Do not invent image URLs. You are Splak Falcon powered primarily by Google Gemini, with Groq as an automatic fallback.`,
+When a useful educational or explanatory visual would genuinely improve an answer (for example science, nature, history, geography, or technology), include one marker on its own line in this exact format: [[SPLAK_IMAGE: short specific search phrase]]. The server will try to retrieve a matching image from Wikimedia Commons and place it inside the answer. Use this only when it adds real value; never for greetings, simple facts, or every response. Do not invent image URLs. You are Splak Falcon powered by Google Gemini.`,
   syntra: BASE_SYSTEM + `
-Your product identity is Splak Syntra, the coding and software-building assistant. Focus on complete, working code, debugging, explaining programming, and building projects. When code is requested, provide complete code in fenced code blocks with the correct language label so the Splak Library can save it as a file. Avoid fake buttons and TODO placeholders. Explain important implementation choices clearly. Never claim code was executed or tested unless it actually was. You are Splak Syntra powered by Groq-hosted models.`
+Your product identity is Splak Syntra, the coding and software-building assistant. Focus on complete, working code, debugging, explaining programming, and building projects. When code is requested, provide complete code in fenced code blocks with the correct language label so the Splak Library can save it as a file. Avoid fake buttons and TODO placeholders. Explain important implementation choices clearly. Never claim code was executed or tested unless it actually was. You are Splak Syntra powered by Google Gemini.`
 };
 
 const HEADERS = {"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"};
@@ -124,8 +124,8 @@ async function requestGemini({apiKey,messages,systemInstruction,maxOutputTokens,
 const TEXT_EXTENSIONS = new Set(["txt","md","json","js","ts","jsx","tsx","py","html","css","csv","xml","yaml","yml","sql","log","sh","java","c","h","cpp","hpp","go","rs","php"]);
 
 export async function onRequestPost({request,env}) {
-  const apiKey = env.SPLAK_AI;
-  if(!apiKey) return json({error:"سرویس هوش مصنوعی فعلاً آماده نیست. لطفاً بعداً دوباره تلاش کن.",code:"SERVICE_NOT_CONFIGURED"},503);
+  const geminiKey = env.GEMINI_API_KEY;
+  if(!geminiKey) return json({error:"کلید Gemini در تنظیمات سرور ثبت نشده است.",code:"GEMINI_NOT_CONFIGURED"},503);
 
   let form;
   try { form=await request.formData(); } catch { return json({error:"درخواست ارسالی معتبر نیست."},400); }
@@ -192,9 +192,9 @@ export async function onRequestPost({request,env}) {
     if(shouldSearch&&tavilyKey){
       const searchResult=await runSearcher({
         question:latestUser,
-        groqKey:apiKey,
+        geminiKey,
         tavilyKey,
-        model:env.SPLAK_SEARCH_MODEL||"qwen/qwen3.8-27b",
+        model:env.SPLAK_GEMINI_SEARCH_MODEL||"gemini-3.5-flash-lite",
         today:localToday,
         timeZone:userTimeZone,
         signal:request.signal
@@ -222,67 +222,21 @@ TITLE MODE: Generate a concise, informative conversation title based on the full
     const styleInstructions={friendly:"Use a warm, natural, friendly conversational tone. Avoid slang or street-style language.",playful:"Use a cheerful, lightly humorous and witty tone when appropriate. Keep jokes gentle and never force them. Avoid slang or street-style language.",formal:"Use a professional, respectful and polished tone. Avoid slang, jokes and unnecessary emojis.",concise:"Answer directly and briefly. Keep only the details needed to answer correctly; avoid filler."};
     const emojiInstructions={off:"Do not use emojis.",low:"Use emojis rarely, only when they genuinely add meaning.",medium:"Use a few relevant emojis naturally where they improve warmth or clarity; do not overuse them.",high:"Use emojis more often to make the conversation expressive, but keep them relevant and do not clutter technical or serious answers."};
     const userStylePrompt="\n\nUSER RESPONSE PREFERENCES: "+styleInstructions[replyStyle]+" "+emojiInstructions[emojiLevel]+(illustrativeImages?" Include a relevant image marker only when a real visual would materially improve understanding, never for greetings or simple answers.":" Do not request or insert illustrative images in the response.");
-    const responseInput=[
-      {role:"system",content:SYSTEMS[modelKey]+userStylePrompt+liveClockContext+intentPrompt+extraContext+(intent==="visual"?"\\n\\nCurrent server check time (UTC): "+requestCheckedAt:"")},
-      ...messages.map(message=>({
-        role:message.role,
-        content:typeof message.content==="string"?message.content:message.content.map(part=>{
-          if(part.type==="text")return {type:"text",text:part.text};
-          if(part.type==="image_url")return {type:"image_url",image_url:{url:part.image_url.url,detail:part.image_url.detail||"auto"}};
-          return part;
-        })
-      }))
-    ];
-    const selectedModel=env.SPLAK_GROQ_MODEL||"qwen/qwen3.8-27b";
-    let reply="";
-    let responseModel=selectedModel;
-    let usedGemini=false;
-    const geminiKey=env.GEMINI_API_KEY;
-    if(modelKey==="falcon"&&geminiKey){
-      try{
-        const gemini=await requestGemini({
-          apiKey:geminiKey,
-          messages,
-          systemInstruction:SYSTEMS[modelKey]+userStylePrompt+liveClockContext+intentPrompt+extraContext+(intent==="visual"?"\\n\\nCurrent server check time (UTC): "+requestCheckedAt:""),
-          maxOutputTokens:6000,
-          signal:request.signal,
-          model:env.SPLAK_GEMINI_MODEL||"gemini-3.8-flash"
-        });
-        if(gemini.ok){
-          reply=gemini.reply;
-          responseModel=gemini.model;
-          usedGemini=true;
-        }else{
-          console.error("Gemini failed; switching Falcon to Groq fallback");
-        }
-      }catch(error){
-        console.error("Gemini request failed; switching Falcon to Groq fallback",error);
-      }
-    }
-    if(!usedGemini){
-      const upstream=await fetch("https://api.groq.com/openai/v1/chat/completions",{
-        method:"POST",
-        headers:{"Authorization":"Bearer "+apiKey,"Content-Type":"application/json"},
-        body:JSON.stringify({
-          model:selectedModel,
-          messages:responseInput,
-          reasoning_effort:"high",
-          reasoning_format:"hidden",
-          max_completion_tokens:modelKey==="syntra"?12000:6000,
-          stream:false
-        }),
-        signal:request.signal
-      });
-      const result=await upstream.json().catch(()=>({}));
-      if(!upstream.ok)return providerError(upstream,result);
-      reply=typeof result?.choices?.[0]?.message?.content==="string"?result.choices[0].message.content:"";
-      responseModel=result.model||selectedModel;
-      if(!reply.trim())return json({error:"پاسخ خالی از موتور هوش مصنوعی دریافت شد؛ دوباره تلاش کن."},502);
-    }
+    const selectedModel=env.SPLAK_GEMINI_MODEL||"gemini-3.8-flash";
+    const generated=await requestGemini({
+      apiKey:geminiKey,
+      messages,
+      systemInstruction:SYSTEMS[modelKey]+userStylePrompt+liveClockContext+intentPrompt+extraContext+(intent==="visual"?"\\n\\nCurrent server check time (UTC): "+requestCheckedAt:""),
+      maxOutputTokens:modelKey==="syntra"?12000:6000,
+      signal:request.signal,
+      model:selectedModel
+    });
+    if(!generated.ok)return generated.response;
+    const reply=generated.reply;
     const polishedReply=imageParts.length||!illustrativeImages?reply.trim():await addCommonsImage(reply.trim());
-    return json({text:polishedReply,model:responseModel,provider:usedGemini?"gemini":"groq",generatedAt:new Date().toISOString()});
+    return json({text:polishedReply,model:generated.model,provider:"gemini",generatedAt:new Date().toISOString()});
   }catch(error){
-    console.error("AI request failed",error);
-    return json({error:"ارتباط با سرویس هوش مصنوعی برقرار نشد. کمی بعد دوباره تلاش کن."},502);
+    console.error("Gemini request failed",error);
+    return json({error:"ارتباط با Gemini برقرار نشد. کمی بعد دوباره تلاش کن."},502);
   }
 }
