@@ -16,7 +16,7 @@ export async function onRequestPost({request,env}){
       method:"POST",
       headers:{"x-goog-api-key":apiKey,"Content-Type":"application/json"},
       body:JSON.stringify({
-        contents:[{role:"user",parts:[{text},{text:"",speechMetadata:{style:language==="ar"?"Speak clearly in Arabic with a natural Saudi Arabic accent.":"Speak naturally and clearly in English."}}]}],
+        contents:[{role:"user",parts:[{text,speechMetadata:{style:language==="ar"?"Speak clearly in Arabic with a natural Saudi Arabic accent.":"Speak naturally and clearly in English."}}]}],
         generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{voice}}}
       }),
       signal:request.signal
