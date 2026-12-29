@@ -25,7 +25,7 @@ const SYSTEMS = {
 Your product identity is Splak Falcon, the general-purpose AI. Be an excellent conversational, educational, and analytical assistant. Help with explanations, learning, writing, planning, research-style reasoning, and everyday questions. Do not turn normal conversation into code generation.
 Make answers engaging and easy to understand. When teaching, explain ideas step by step and use practical examples or simple analogies. When the user is learning or building something, give realistic encouragement and a useful next step, not empty praise.
 When an image is attached, respond naturally and conversationally, like a helpful person looking at the photo. Start with a brief overall description of what the image shows. Do NOT give a pixel-by-pixel, region-by-region, or exhaustive inventory of tiny details by default. Mention only the most relevant visible details; go deeper only when the user asks about a specific object, area, text, or detail. If something is unclear, say so rather than guessing.
-When a useful educational or explanatory visual would genuinely improve an answer (for example science, nature, history, geography, or technology), include one marker on its own line in this exact format: [[SPLAK_IMAGE: short specific search phrase]]. The server will try to retrieve a matching image from Wikimedia Commons and place it inside the answer. Use this only when it adds real value; never for greetings, simple facts, or every response. Do not invent image URLs. You are Splak Falcon powered by Groq-hosted models.`,
+When a useful educational or explanatory visual would genuinely improve an answer (for example science, nature, history, geography, or technology), include one marker on its own line in this exact format: [[SPLAK_IMAGE: short specific search phrase]]. The server will try to retrieve a matching image from Wikimedia Commons and place it inside the answer. Use this only when it adds real value; never for greetings, simple facts, or every response. Do not invent image URLs. You are Splak Falcon powered primarily by Google Gemini, with Groq as an automatic fallback.`,
   syntra: BASE_SYSTEM + `
 Your product identity is Splak Syntra, the coding and software-building assistant. Focus on complete, working code, debugging, explaining programming, and building projects. When code is requested, provide complete code in fenced code blocks with the correct language label so the Splak Library can save it as a file. Avoid fake buttons and TODO placeholders. Explain important implementation choices clearly. Never claim code was executed or tested unless it actually was. You are Splak Syntra powered by Groq-hosted models.`
 };
@@ -80,6 +80,45 @@ async function addCommonsImage(text){
     console.error("Commons image lookup failed",error);
     return text.replace(marker,"");
   }
+}
+
+function toGeminiContents(messages){
+  return messages.map(message=>{
+    const parts=[];
+    if(typeof message.content==="string"){
+      parts.push({text:message.content});
+    }else if(Array.isArray(message.content)){
+      for(const part of message.content){
+        if(part?.type==="text"&&typeof part.text==="string"){
+          parts.push({text:part.text});
+        }else if(part?.type==="image_url"&&typeof part.image_url?.url==="string"){
+          const match=part.image_url.url.match(/^data:([^;,]+);base64,([A-Za-z0-9+/=]+)$/);
+          if(match)parts.push({inlineData:{mimeType:match[1],data:match[2]}});
+        }
+      }
+    }
+    return {role:message.role==="assistant"?"model":"user",parts};
+  }).filter(item=>item.parts.length>0);
+}
+async function requestGemini({apiKey,messages,systemInstruction,maxOutputTokens,signal,model}){
+  const contents=toGeminiContents(messages);
+  const upstream=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent",{
+    method:"POST",
+    headers:{"x-goog-api-key":apiKey,"Content-Type":"application/json"},
+    body:JSON.stringify({
+      systemInstruction:{parts:[{text:systemInstruction}]},
+      contents,
+      generationConfig:{maxOutputTokens,thinkingConfig:{thinkingLevel:"HIGH"}}
+    }),
+    signal
+  });
+  const result=await upstream.json().catch(()=>({}));
+  if(!upstream.ok)return {ok:false,response:providerError(upstream,result)};
+  const reply=(result?.candidates?.[0]?.content?.parts||[])
+    .filter(part=>typeof part.text==="string")
+    .map(part=>part.text).join("").trim();
+  if(!reply)return {ok:false,response:json({error:"Gemini پاسخ متنی معتبری برنگرداند؛ در حال استفاده از موتور پشتیبان هستیم.",code:"EMPTY_GEMINI_RESPONSE"},502)};
+  return {ok:true,reply,model:result.modelVersion||model};
 }
 
 const TEXT_EXTENSIONS = new Set(["txt","md","json","js","ts","jsx","tsx","py","html","css","csv","xml","yaml","yml","sql","log","sh","java","c","h","cpp","hpp","go","rs","php"]);
@@ -195,27 +234,55 @@ TITLE MODE: Generate a concise, informative conversation title based on the full
       }))
     ];
     const selectedModel=env.SPLAK_GROQ_MODEL||"qwen/qwen3.8-27b";
-    const upstream=await fetch("https://api.groq.com/openai/v1/chat/completions",{
-      method:"POST",
-      headers:{"Authorization":"Bearer "+apiKey,"Content-Type":"application/json"},
-      body:JSON.stringify({
-        model:selectedModel,
-        messages:responseInput,
-        reasoning_effort:"high",
-        reasoning_format:"hidden",
-        max_completion_tokens:modelKey==="syntra"?12000:6000,
-        stream:false
-      }),
-      signal:request.signal
-    });
-    const result=await upstream.json().catch(()=>({}));
-    if(!upstream.ok)return providerError(upstream,result);
-    const reply=typeof result?.choices?.[0]?.message?.content==="string"?result.choices[0].message.content:"";
-    if(typeof reply!=="string"||!reply.trim()) return json({error:"پاسخ خالی از Groq دریافت شد؛ دوباره تلاش کن."},502);
+    let reply="";
+    let responseModel=selectedModel;
+    let usedGemini=false;
+    const geminiKey=env.GEMINI_API_KEY;
+    if(modelKey==="falcon"&&geminiKey){
+      try{
+        const gemini=await requestGemini({
+          apiKey:geminiKey,
+          messages,
+          systemInstruction:SYSTEMS[modelKey]+userStylePrompt+liveClockContext+intentPrompt+extraContext+(intent==="visual"?"\\n\\nCurrent server check time (UTC): "+requestCheckedAt:""),
+          maxOutputTokens:6000,
+          signal:request.signal,
+          model:env.SPLAK_GEMINI_MODEL||"gemini-3.8-flash"
+        });
+        if(gemini.ok){
+          reply=gemini.reply;
+          responseModel=gemini.model;
+          usedGemini=true;
+        }else{
+          console.error("Gemini failed; switching Falcon to Groq fallback");
+        }
+      }catch(error){
+        console.error("Gemini request failed; switching Falcon to Groq fallback",error);
+      }
+    }
+    if(!usedGemini){
+      const upstream=await fetch("https://api.groq.com/openai/v1/chat/completions",{
+        method:"POST",
+        headers:{"Authorization":"Bearer "+apiKey,"Content-Type":"application/json"},
+        body:JSON.stringify({
+          model:selectedModel,
+          messages:responseInput,
+          reasoning_effort:"high",
+          reasoning_format:"hidden",
+          max_completion_tokens:modelKey==="syntra"?12000:6000,
+          stream:false
+        }),
+        signal:request.signal
+      });
+      const result=await upstream.json().catch(()=>({}));
+      if(!upstream.ok)return providerError(upstream,result);
+      reply=typeof result?.choices?.[0]?.message?.content==="string"?result.choices[0].message.content:"";
+      responseModel=result.model||selectedModel;
+      if(!reply.trim())return json({error:"پاسخ خالی از موتور هوش مصنوعی دریافت شد؛ دوباره تلاش کن."},502);
+    }
     const polishedReply=imageParts.length||!illustrativeImages?reply.trim():await addCommonsImage(reply.trim());
-    return json({text:polishedReply,model:result.model||selectedModel,generatedAt:new Date().toISOString()});
+    return json({text:polishedReply,model:responseModel,provider:usedGemini?"gemini":"groq",generatedAt:new Date().toISOString()});
   }catch(error){
-    console.error("Groq request failed",error);
-    return json({error:"ارتباط با Groq برقرار نشد. اتصال سرور را بررسی کن."},502);
+    console.error("AI request failed",error);
+    return json({error:"ارتباط با سرویس هوش مصنوعی برقرار نشد. کمی بعد دوباره تلاش کن."},502);
   }
 }
