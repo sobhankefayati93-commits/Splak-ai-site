@@ -349,6 +349,19 @@ function classifyRequest(text,files){const t=String(text||'');if(/(ویدئو|و
 function detect(text,files){const intent=classifyRequest(text,files);return intent==='file'?'syntra':intent==='gmi'?'gmi':intent==='pixora'?'pixora':'falcon'}
 let lastRequestText='',lastRequestFiles=[],lastRequestIntent='chat',requestIntent='chat',forceCodeIntent=false,activeRequestController=null,activeRequestToken=0;
 function stopGeneration(){if(!busy)return;activeRequestToken++;activeRequestController?.abort();activeRequestController=null;busy=false;$('#typing')?.remove();$('#stopBtn').hidden=true;$('#sendBtn').hidden=false;$('#sendBtn').disabled=Date.now()<rateLimitUntil;const c=active();if(c){c.messages.push({role:'assistant',text:'⏹️ تولید به درخواست شما متوقف شد. توکن جدیدی برای این پاسخ تولید نمی‌شود.'});persist();renderAll()}toast('درخواست متوقف شد')}
+async function revealAssistantText(message,fullText,requestToken,chatId){
+ const frames=Math.min(260,Math.max(35,fullText.length));
+ const step=Math.max(1,Math.ceil(fullText.length/frames));
+ for(let pos=0;pos<fullText.length;pos+=step){
+  if(requestToken!==activeRequestToken)return false;
+  message.text=fullText.slice(0,Math.min(fullText.length,pos+step));
+  if(activeId===chatId&&page==='chat')renderChat();
+  await new Promise(resolve=>setTimeout(resolve,18));
+ }
+ message.text=fullText;
+ if(activeId===chatId&&page==='chat')renderChat();
+ return requestToken===activeRequestToken;
+}
 async function send(){const text=input.value.trim();if(Date.now()<rateLimitUntil){renderRateLimitBanner();return}document.getElementById('rateLimitBanner')?.remove();if(busy||(!text&&!pending.length))return;let c=active();if(!c){c={id:uid(),number:nextChatNumber(),title:(text||pending[0]?.name||'گفت‌وگوی جدید').slice(0,48),messages:[],createdAt:Date.now(),pinned:false,archived:false};chats.unshift(c);activeId=c.id}if(c.title==='گفت‌وگوی جدید'&&text)c.title=text.slice(0,48);const files=[...pending];if(!c.number)c.number=nextChatNumber();if(settingState().memory)smAdd(text).catch(()=>{});c.messages.push({role:'user',text,files:files.map(f=>({name:f.name,size:f.size}))});pending=[];input.value='';input.style.height='auto';renderAttachments();persist();renderAll();
  requestIntent=forceCodeIntent?'code':classifyRequest(text,files);forceCodeIntent=false;lastRequestIntent=requestIntent;currentModel=(requestIntent==='file'||requestIntent==='code')?'syntra':requestIntent==='gmi'?'gmi':requestIntent==='pixora'?'pixora':'falcon';renderFamily();if(currentModel==='pixora'||currentModel==='gmi'){c.messages.push({role:'assistant',text:currentModel==='pixora'?'Pixora برای تولید تصویر هنوز به سرویس تولید تصویر متصل نشده است. فعلاً می‌توانم دربارهٔ ایده، سبک و پرامپت تصویر کمکت کنم.':'GMI برای تولید ویدئو هنوز به سرویس تولید ویدئو متصل نشده است؛ فعلاً می‌توانم سناریو و استوری‌بورد آماده کنم.'});persist();renderChat();return}
  lastRequestText=text;lastRequestFiles=files;
