@@ -33,10 +33,10 @@
 
 متغیرهای اختیاری برای انتخاب مدل‌ها:
 
-- `SPLAK_GROQ_MODEL` — مدل چت Falcon (پیش‌فرض `llama-3.3-70b-versatile`).
-- `SPLAK_GROQ_SYNTRA_MODEL` — مدل ساخت فایل Syntra (پیش‌فرض `llama-3.3-70b-versatile`).
-- `SPLAK_GROQ_SEARCH_MODEL` — مدل برنامه‌ریزی جست‌وجو (پیش‌فرض `llama-3.3-70b-versatile`).
-- `SPLAK_GROQ_TRANSCRIBE_MODEL` — مدل تبدیل صدا به متن (پیش‌فرض `llama-3.3-70b-versatile`).
+- `SPLAK_GROQ_MODEL` — مدل چت Falcon (پیش‌فرض `openai/gpt-oss-120b`).
+- `SPLAK_GROQ_SYNTRA_MODEL` — مدل ساخت فایل Syntra (پیش‌فرض `openai/gpt-oss-120b`).
+- `SPLAK_GROQ_SEARCH_MODEL` — مدل برنامه‌ریزی جست‌وجو (پیش‌فرض `openai/gpt-oss-120b`).
+- `SPLAK_GROQ_TRANSCRIBE_MODEL` — مدل تبدیل صدا به متن (پیش‌فرض `openai/gpt-oss-120b`).
 
 ## انتشار
 
@@ -57,9 +57,9 @@
 ## اتصال Groq API در Cloudflare
 
 - Secret الزامی: `GROQ_API_KEY`؛ آن را فقط در Cloudflare Pages → Settings → Variables and Secrets و از نوع Secret ثبت کن.
-- مدل چت: `SPLAK_GROQ_MODEL`؛ پیش‌فرض `llama-3.3-70b-versatile`.
+- مدل چت: `SPLAK_GROQ_MODEL`؛ پیش‌فرض `openai/gpt-oss-120b`.
 - مدل بینایی: `SPLAK_GROQ_VISION_MODEL`؛ پیش‌فرض `qwen/qwen3.8-27b`.
-- مدل Syntra: `SPLAK_GROQ_SYNTRA_MODEL`؛ پیش‌فرض `llama-3.3-70b-versatile`.
+- مدل Syntra: `SPLAK_GROQ_SYNTRA_MODEL`؛ پیش‌فرض `openai/gpt-oss-120b`.
 - مدل تبدیل صدا به متن: `SPLAK_GROQ_TRANSCRIBE_MODEL`؛ پیش‌فرض `whisper-large-v3-turbo`.
 - Searcher برای برنامه‌ریزی عبارت‌ها از Groq و برای جست‌وجوی وب از `TAVILY_API_KEY` استفاده می‌کند.
 - Audio Lab برای انگلیسی و عربی سعودی از Groq Orpheus استفاده می‌کند. فارسی به دلیل نبود صدای فارسی در مدل‌های TTS مستندشده Groq، از موتور گفتار دستگاه استفاده می‌کند.
