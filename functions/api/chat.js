@@ -171,7 +171,7 @@ export async function onRequestPost({request,env}) {
         question:latestUser,
         groqKey,
         tavilyKey,
-        model:env.SPLAK_GROQ_SEARCH_MODEL||"llama-3.3-70b-versatile",
+        model:env.SPLAK_GROQ_SEARCH_MODEL||"openai/gpt-oss-120b",
         today:localToday,
         timeZone:userTimeZone,
         signal:request.signal
@@ -199,7 +199,7 @@ TITLE MODE: Generate a concise, informative conversation title based on the full
     const styleInstructions={friendly:"Use a warm, natural, friendly conversational tone. Avoid slang or street-style language.",playful:"Use a cheerful, lightly humorous and witty tone when appropriate. Keep jokes gentle and never force them. Avoid slang or street-style language.",formal:"Use a professional, respectful and polished tone. Avoid slang, jokes and unnecessary emojis.",concise:"Answer directly and briefly. Keep only the details needed to answer correctly; avoid filler."};
     const emojiInstructions={off:"Do not use emojis.",low:"Use emojis rarely, only when they genuinely add meaning.",medium:"Use a few relevant emojis naturally where they improve warmth or clarity; do not overuse them.",high:"Use emojis more often to make the conversation expressive, but keep them relevant and do not clutter technical or serious answers."};
     const userStylePrompt="\n\nUSER RESPONSE PREFERENCES: "+styleInstructions[replyStyle]+" "+emojiInstructions[emojiLevel]+(illustrativeImages?" Include a relevant image marker only when a real visual would materially improve understanding, never for greetings or simple answers.":" Do not request or insert illustrative images in the response.");
-    const selectedModel=imageParts.length?(env.SPLAK_GROQ_VISION_MODEL||"qwen/qwen3.8-27b"):(env.SPLAK_GROQ_MODEL||"llama-3.3-70b-versatile");
+    const selectedModel=imageParts.length?(env.SPLAK_GROQ_VISION_MODEL||"qwen/qwen3.8-27b"):(env.SPLAK_GROQ_MODEL||"openai/gpt-oss-120b");
     const generated=await requestGroq({
       apiKey:groqKey,
       messages,
