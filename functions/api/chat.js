@@ -25,9 +25,9 @@ const SYSTEMS = {
 Your product identity is Splak Falcon, the general-purpose AI. Be an excellent conversational, educational, and analytical assistant. Help with explanations, learning, writing, planning, research-style reasoning, and everyday questions. Do not turn normal conversation into code generation.
 Make answers engaging and easy to understand. When teaching, explain ideas step by step and use practical examples or simple analogies. When the user is learning or building something, give realistic encouragement and a useful next step, not empty praise.
 When an image is attached, respond naturally and conversationally, like a helpful person looking at the photo. Start with a brief overall description of what the image shows. Do NOT give a pixel-by-pixel, region-by-region, or exhaustive inventory of tiny details by default. Mention only the most relevant visible details; go deeper only when the user asks about a specific object, area, text, or detail. If something is unclear, say so rather than guessing.
-When a useful educational or explanatory visual would genuinely improve an answer (for example science, nature, history, geography, or technology), include one marker on its own line in this exact format: [[SPLAK_IMAGE: short specific search phrase]]. The server will try to retrieve a matching image from Wikimedia Commons and place it inside the answer. Use this only when it adds real value; never for greetings, simple facts, or every response. Do not invent image URLs. You are Splak Falcon powered by Google Gemini.`,
+When a useful educational or explanatory visual would genuinely improve an answer (for example science, nature, history, geography, or technology), include one marker on its own line in this exact format: [[SPLAK_IMAGE: short specific search phrase]]. The server will try to retrieve a matching image from Wikimedia Commons and place it inside the answer. Use this only when it adds real value; never for greetings, simple facts, or every response. Do not invent image URLs. You are Splak Falcon powered by Groq.`,
   syntra: BASE_SYSTEM + `
-Your product identity is Splak Syntra, the coding and software-building assistant. Focus on complete, working code, debugging, explaining programming, and building projects. When code is requested, provide complete code in fenced code blocks with the correct language label so the Splak Library can save it as a file. Avoid fake buttons and TODO placeholders. Explain important implementation choices clearly. Never claim code was executed or tested unless it actually was. You are Splak Syntra powered by Google Gemini.`
+Your product identity is Splak Syntra, the coding and software-building assistant. Focus on complete, working code, debugging, explaining programming, and building projects. When code is requested, provide complete code in fenced code blocks with the correct language label so the Splak Library can save it as a file. Avoid fake buttons and TODO placeholders. Explain important implementation choices clearly. Never claim code was executed or tested unless it actually was. You are Splak Syntra powered by Groq.`
 };
 
 const HEADERS = {"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"};
@@ -82,50 +82,27 @@ async function addCommonsImage(text){
   }
 }
 
-function toGeminiContents(messages){
-  return messages.map(message=>{
-    const parts=[];
-    if(typeof message.content==="string"){
-      parts.push({text:message.content});
-    }else if(Array.isArray(message.content)){
-      for(const part of message.content){
-        if(part?.type==="text"&&typeof part.text==="string"){
-          parts.push({text:part.text});
-        }else if(part?.type==="image_url"&&typeof part.image_url?.url==="string"){
-          const match=part.image_url.url.match(/^data:([^;,]+);base64,([A-Za-z0-9+/=]+)$/);
-          if(match)parts.push({inlineData:{mimeType:match[1],data:match[2]}});
-        }
-      }
-    }
-    return {role:message.role==="assistant"?"model":"user",parts};
-  }).filter(item=>item.parts.length>0);
+function toGroqMessages(messages){
+  return messages.map(message=>({role:message.role,content:message.content}));
 }
-async function requestGemini({apiKey,messages,systemInstruction,maxOutputTokens,signal,model}){
-  const contents=toGeminiContents(messages);
-  const upstream=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent",{
+async function requestGroq({apiKey,messages,systemInstruction,maxOutputTokens,signal,model}){
+  const upstream=await fetch("https://api.groq.com/openai/v1/chat/completions",{
     method:"POST",
-    headers:{"x-goog-api-key":apiKey,"Content-Type":"application/json"},
-    body:JSON.stringify({
-      systemInstruction:{parts:[{text:systemInstruction}]},
-      contents,
-      generationConfig:{maxOutputTokens,thinkingConfig:{thinkingLevel:"HIGH"}}
-    }),
+    headers:{"Authorization":"Bearer "+apiKey,"Content-Type":"application/json"},
+    body:JSON.stringify({model,messages:[{role:"system",content:systemInstruction},...toGroqMessages(messages)],max_completion_tokens:maxOutputTokens,temperature:0.6}),
     signal
   });
   const result=await upstream.json().catch(()=>({}));
   if(!upstream.ok)return {ok:false,response:providerError(upstream,result)};
-  const reply=(result?.candidates?.[0]?.content?.parts||[])
-    .filter(part=>typeof part.text==="string")
-    .map(part=>part.text).join("").trim();
-  if(!reply)return {ok:false,response:json({error:"Gemini پاسخ متنی معتبری برنگرداند؛ در حال استفاده از موتور پشتیبان هستیم.",code:"EMPTY_GEMINI_RESPONSE"},502)};
-  return {ok:true,reply,model:result.modelVersion||model};
+  const reply=String(result?.choices?.[0]?.message?.content||"").trim();
+  if(!reply)return {ok:false,response:json({error:"Groq پاسخ متنی معتبری برنگرداند.",code:"EMPTY_GROQ_RESPONSE"},502)};
+  return {ok:true,reply,model:result.model||model};
 }
-
 const TEXT_EXTENSIONS = new Set(["txt","md","json","js","ts","jsx","tsx","py","html","css","csv","xml","yaml","yml","sql","log","sh","java","c","h","cpp","hpp","go","rs","php"]);
 
 export async function onRequestPost({request,env}) {
-  const geminiKey = env.GEMINI_API_KEY;
-  if(!geminiKey) return json({error:"کلید Gemini در تنظیمات سرور ثبت نشده است.",code:"GEMINI_NOT_CONFIGURED"},503);
+  const groqKey = env.GROQ_API_KEY;
+  if(!groqKey) return json({error:"کلید Groq در Secrets کلودفلر ثبت نشده است.",code:"GROQ_NOT_CONFIGURED"},503);
 
   let form;
   try { form=await request.formData(); } catch { return json({error:"درخواست ارسالی معتبر نیست."},400); }
@@ -192,9 +169,9 @@ export async function onRequestPost({request,env}) {
     if(shouldSearch&&tavilyKey){
       const searchResult=await runSearcher({
         question:latestUser,
-        geminiKey,
+        groqKey,
         tavilyKey,
-        model:env.SPLAK_GEMINI_SEARCH_MODEL||"gemini-3.5-flash-lite",
+        model:env.SPLAK_GROQ_SEARCH_MODEL||"llama-3.3-70b-versatile",
         today:localToday,
         timeZone:userTimeZone,
         signal:request.signal
@@ -222,9 +199,9 @@ TITLE MODE: Generate a concise, informative conversation title based on the full
     const styleInstructions={friendly:"Use a warm, natural, friendly conversational tone. Avoid slang or street-style language.",playful:"Use a cheerful, lightly humorous and witty tone when appropriate. Keep jokes gentle and never force them. Avoid slang or street-style language.",formal:"Use a professional, respectful and polished tone. Avoid slang, jokes and unnecessary emojis.",concise:"Answer directly and briefly. Keep only the details needed to answer correctly; avoid filler."};
     const emojiInstructions={off:"Do not use emojis.",low:"Use emojis rarely, only when they genuinely add meaning.",medium:"Use a few relevant emojis naturally where they improve warmth or clarity; do not overuse them.",high:"Use emojis more often to make the conversation expressive, but keep them relevant and do not clutter technical or serious answers."};
     const userStylePrompt="\n\nUSER RESPONSE PREFERENCES: "+styleInstructions[replyStyle]+" "+emojiInstructions[emojiLevel]+(illustrativeImages?" Include a relevant image marker only when a real visual would materially improve understanding, never for greetings or simple answers.":" Do not request or insert illustrative images in the response.");
-    const selectedModel=env.SPLAK_GEMINI_MODEL||"gemini-3.8-flash";
-    const generated=await requestGemini({
-      apiKey:geminiKey,
+    const selectedModel=imageParts.length?(env.SPLAK_GROQ_VISION_MODEL||"qwen/qwen3.8-27b"):(env.SPLAK_GROQ_MODEL||"llama-3.3-70b-versatile");
+    const generated=await requestGroq({
+      apiKey:groqKey,
       messages,
       systemInstruction:SYSTEMS[modelKey]+userStylePrompt+liveClockContext+intentPrompt+extraContext+(intent==="visual"?"\\n\\nCurrent server check time (UTC): "+requestCheckedAt:""),
       maxOutputTokens:modelKey==="syntra"?12000:6000,
@@ -234,9 +211,9 @@ TITLE MODE: Generate a concise, informative conversation title based on the full
     if(!generated.ok)return generated.response;
     const reply=generated.reply;
     const polishedReply=imageParts.length||!illustrativeImages?reply.trim():await addCommonsImage(reply.trim());
-    return json({text:polishedReply,model:generated.model,provider:"gemini",generatedAt:new Date().toISOString()});
+    return json({text:polishedReply,model:generated.model,provider:"groq",generatedAt:new Date().toISOString()});
   }catch(error){
-    console.error("Gemini request failed",error);
-    return json({error:"ارتباط با Gemini برقرار نشد. کمی بعد دوباره تلاش کن."},502);
+    console.error("Groq request failed",error);
+    return json({error:"ارتباط با Groq برقرار نشد. کمی بعد دوباره تلاش کن."},502);
   }
 }
