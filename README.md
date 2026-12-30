@@ -16,27 +16,27 @@
 - `index.html` — رابط اصلی فارسی/انگلیسی، گفت‌وگوی مشترک، تشخیص خودکار قابلیت، تاریخچه و Library محلی.
 - `functions/api/chat.js` — مسیر `POST /api/chat` برای گفت‌وگوی Falcon و درخواست‌های دارای فایل پیوست؛ فایل‌های متنی و تصویرهای JPG/PNG/WEBP را طبق محدودیت‌های کد دریافت می‌کند.
 - `functions/api/syntra.js` — مسیر `POST /api/syntra` برای تولید خروجی ساختاریافته و چندفایلی Syntra.
-- `functions/api/transcribe.js` — مسیر `POST /api/transcribe` برای تبدیل صدای کاربر به متن با مدل چندوجهی Gemini.
-- `functions/api/speech.js` — مسیر `POST /api/speech` برای تبدیل متن انگلیسی و عربی به صدا با Gemini 3.8 Flash TTS.
+- `functions/api/transcribe.js` — مسیر `POST /api/transcribe` برای تبدیل صدای کاربر به متن با مدل Whisper چندزبانه Groq.
+- `functions/api/speech.js` — مسیر `POST /api/speech` برای تبدیل متن انگلیسی و عربی به صدا با Groq 3.8 Flash TTS.
 - `falcon.html` و `syntra.html` — مسیرهای قدیمی سازگار با صفحه اصلی، در صورت وجود در مخزن.
 
 فایل‌های تولیدشده توسط Syntra در Library مرورگر ذخیره می‌شوند و از آنجا قابل دانلود هستند. تاریخچه و Library فعلاً محلی و وابسته به همان مرورگر/دستگاه هستند؛ هنوز پایگاه داده یا همگام‌سازی حساب کاربری ندارند.
 
-## اتصال Gemini API در Cloudflare
+## اتصال Groq API در Cloudflare
 
 در Cloudflare Pages از مسیر **Settings → Variables and Secrets** این Secret را تعریف کن:
 
-- نام: `GEMINI_API_KEY`
-- مقدار: کلید API از Google AI Studio
+- نام: `GROQ_API_KEY`
+- مقدار: کلید API از GroqCloud Console
 
-کلید را در فایل‌های مرورگر، GitHub یا پیام‌های چت قرار نده. همهٔ مسیرهای هوش مصنوعی سمت سرور از `env.GEMINI_API_KEY` استفاده می‌کنند. برای جست‌وجوی وب، Secret جداگانهٔ `TAVILY_API_KEY` نیز لازم است.
+کلید را در فایل‌های مرورگر، GitHub یا پیام‌های چت قرار نده. همهٔ مسیرهای هوش مصنوعی سمت سرور از `env.GROQ_API_KEY` استفاده می‌کنند. برای جست‌وجوی وب، Secret جداگانهٔ `TAVILY_API_KEY` نیز لازم است.
 
 متغیرهای اختیاری برای انتخاب مدل‌ها:
 
-- `SPLAK_GEMINI_MODEL` — مدل چت Falcon (پیش‌فرض `gemini-3.8-flash`).
-- `SPLAK_GEMINI_SYNTRA_MODEL` — مدل ساخت فایل Syntra (پیش‌فرض `gemini-3.8-flash`).
-- `SPLAK_GEMINI_SEARCH_MODEL` — مدل برنامه‌ریزی جست‌وجو (پیش‌فرض `gemini-3.5-flash-lite`).
-- `SPLAK_GEMINI_TRANSCRIBE_MODEL` — مدل تبدیل صدا به متن (پیش‌فرض `gemini-3.8-flash`).
+- `SPLAK_GROQ_MODEL` — مدل چت Falcon (پیش‌فرض `llama-3.3-70b-versatile`).
+- `SPLAK_GROQ_SYNTRA_MODEL` — مدل ساخت فایل Syntra (پیش‌فرض `llama-3.3-70b-versatile`).
+- `SPLAK_GROQ_SEARCH_MODEL` — مدل برنامه‌ریزی جست‌وجو (پیش‌فرض `llama-3.3-70b-versatile`).
+- `SPLAK_GROQ_TRANSCRIBE_MODEL` — مدل تبدیل صدا به متن (پیش‌فرض `llama-3.3-70b-versatile`).
 
 ## انتشار
 
@@ -48,8 +48,20 @@
 - ساخت فایل‌های Syntra: از مسیر `/api/syntra`؛ نیازمند Secret معتبر در Cloudflare.
 - تحلیل تصویر ارسالی: از مسیر `/api/chat` و مدل بینایی تنظیم‌شده در کد.
 - تولید واقعی تصویر Pixora و ویدئوی GMI: هنوز به ارائه‌دهنده‌های مربوط متصل نشده‌اند.
-- ورودی صوتی: با دکمهٔ میکروفون ضبط می‌شود و Gemini آن را به متن فارسی یا انگلیسی تبدیل می‌کند؛ متن قبل از ارسال در کادر پیام قرار می‌گیرد.
-- خواندن پاسخ: برای متن انگلیسی و عربی از Gemini 3.8 Flash TTS استفاده می‌شود؛ برای فارسی فعلاً از صدای داخلی مرورگر/دستگاه استفاده می‌شود.
+- ورودی صوتی: با دکمهٔ میکروفون ضبط می‌شود و Groq آن را به متن فارسی یا انگلیسی تبدیل می‌کند؛ متن قبل از ارسال در کادر پیام قرار می‌گیرد.
+- خواندن پاسخ: برای متن انگلیسی و عربی از Groq Orpheus استفاده می‌شود؛ برای فارسی فعلاً از صدای داخلی مرورگر/دستگاه استفاده می‌شود.
 - این قابلیت تماس صوتی زنده و هم‌زمان نیست؛ ضبط صدا، تبدیل به متن و سپس ارسال پیام است.
 
 سازنده: سبحان کفایتی
+
+## اتصال Groq API در Cloudflare
+
+- Secret الزامی: `GROQ_API_KEY`؛ آن را فقط در Cloudflare Pages → Settings → Variables and Secrets و از نوع Secret ثبت کن.
+- مدل چت: `SPLAK_GROQ_MODEL`؛ پیش‌فرض `llama-3.3-70b-versatile`.
+- مدل بینایی: `SPLAK_GROQ_VISION_MODEL`؛ پیش‌فرض `qwen/qwen3.8-27b`.
+- مدل Syntra: `SPLAK_GROQ_SYNTRA_MODEL`؛ پیش‌فرض `llama-3.3-70b-versatile`.
+- مدل تبدیل صدا به متن: `SPLAK_GROQ_TRANSCRIBE_MODEL`؛ پیش‌فرض `whisper-large-v3-turbo`.
+- Searcher برای برنامه‌ریزی عبارت‌ها از Groq و برای جست‌وجوی وب از `TAVILY_API_KEY` استفاده می‌کند.
+- Audio Lab برای انگلیسی و عربی سعودی از Groq Orpheus استفاده می‌کند. فارسی به دلیل نبود صدای فارسی در مدل‌های TTS مستندشده Groq، از موتور گفتار دستگاه استفاده می‌کند.
+- مسیر `GET /api/groq-status` وضعیت پیکربندی را بدون افشای کلید نشان می‌دهد؛ `POST /api/groq-status` اتصال واقعی را آزمایش می‌کند.
+- کلید را در HTML، JavaScript مرورگر، GitHub یا پیام چت قرار نده.
