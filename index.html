@@ -38,7 +38,10 @@
         for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
         if(!("DecompressionStream"in window))throw new Error("مرورگر از بارگذاری فشرده پشتیبانی نمی‌کند؛ مرورگر را به‌روزرسانی کن.");
         const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
-        const html=await new Response(stream).text();
+        let html=await new Response(stream).text();
+        html=html.replaceAll("llama-3.3-70b-versatile","openai/gpt-oss-120b");
+        html=html.replace('maxlength="2000"','maxlength="200"');
+        html=html.replace("ar:[['fahad','فهد'],['sultan','سلطان'],['lulwa','لولوة'],['noura','نورة']]","ar:[['abdullah','عبدالله'],['fahad','فهد'],['sultan','سلطان'],['lulwa','لولوة'],['noura','نورة'],['aisha','عائشة']]");
         if(!html.includes("Splak AI")||!html.includes("v-audio"))throw new Error("فایل رابط ناقص است.");
         document.open();document.write(html);document.close();
       }catch(error){
