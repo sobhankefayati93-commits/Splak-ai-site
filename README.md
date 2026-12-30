@@ -35,8 +35,8 @@
 
 - `SPLAK_GROQ_MODEL` — مدل چت Falcon (پیش‌فرض `openai/gpt-oss-120b`).
 - `SPLAK_GROQ_SYNTRA_MODEL` — مدل ساخت فایل Syntra (پیش‌فرض `openai/gpt-oss-120b`).
-- `SPLAK_GROQ_SEARCH_MODEL` — مدل برنامه‌ریزی جست‌وجو (پیش‌فرض `openai/gpt-oss-120b`).
-- `SPLAK_GROQ_TRANSCRIBE_MODEL` — مدل تبدیل صدا به متن (پیش‌فرض `openai/gpt-oss-120b`).
+- `SPLAK_GROQ_SEARCH_MODEL` — مدل برنامه‌ریزی جست‌وجو (پیش‌فرض `openai/gpt-oss-20b`).
+- `SPLAK_GROQ_TRANSCRIBE_MODEL` — مدل تبدیل صدا به متن (پیش‌فرض `whisper-large-v3-turbo`).
 
 ## انتشار
 
