@@ -20,7 +20,7 @@ export async function onRequestPost({ request, env }) {
     return Number.isFinite(date)?Math.max(0,Math.ceil((date-Date.now())/1000)):null;
   }
   function providerError(upstream,result){
-    console.error("Syntra Gemini error",upstream.status,result?.error?.message||"unknown");
+    console.error("Syntra Groq error",upstream.status,result?.error?.message||"unknown");
     if(upstream.status===429){
       const retryAfter=retryAfterSeconds(upstream.headers);
       const extra=retryAfter===null?{}:{"Retry-After":String(retryAfter)};
@@ -29,27 +29,31 @@ export async function onRequestPost({ request, env }) {
     if(upstream.status===401||upstream.status===403)return json({error:"سرویس هوش مصنوعی فعلاً در دسترس نیست. لطفاً بعداً دوباره تلاش کن.",code:"PROVIDER_UNAVAILABLE"},502);
     return json({error:"ساخت فایل با مشکل روبه‌رو شد. کمی بعد دوباره تلاش کن.",code:"PROVIDER_ERROR"},502);
   }
-  const apiKey = env.GEMINI_API_KEY;
-  if (!apiKey) return json({error:"کلید Gemini در تنظیمات سرور ثبت نشده است.",code:"GEMINI_NOT_CONFIGURED"},503);
+  const apiKey = env.GROQ_API_KEY;
+  if (!apiKey) return json({error:"کلید Groq در Secrets کلودفلر ثبت نشده است.",code:"GROQ_NOT_CONFIGURED"},503);
   let body;
   try { body = await request.json(); } catch { return json({error:"درخواست نامعتبر است."},400); }
   if (typeof body.task !== "string" || !body.task.trim() || body.task.length > 12000) return json({error:"توضیح پروژه خالی یا بیش از حد طولانی است."},400);
   const context = Array.isArray(body.messages) ? body.messages.slice(-14).filter(m => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string" && m.content.length <= 6000).map(m => ({role:m.role,content:m.content})) : [];
   const kind = ["project","single","debug","explain"].includes(body.kind) ? body.kind : "project";
   try {
-    const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(env.SPLAK_GEMINI_SYNTRA_MODEL||"gemini-3.8-flash")+":generateContent",{
+    const upstream = await fetch("https://api.groq.com/openai/v1/chat/completions",{
       method:"POST",
-      headers:{"x-goog-api-key":apiKey,"Content-Type":"application/json"},
+      headers:{"Authorization":"Bearer "+apiKey,"Content-Type":"application/json"},
       body:JSON.stringify({
-        systemInstruction:{parts:[{text:SYSTEM_PROMPT}]},
-        contents:[{role:"user",parts:[{text:"RECENT CHAT CONTEXT:\\n"+context.map(m=>m.role.toUpperCase()+": "+m.content).join("\\n")+"\\n\\nCURRENT REQUEST TYPE: "+kind+"\\nUSER REQUEST:\\n"+body.task.trim()+"\\nReturn the required JSON object only."}]}],
-        generationConfig:{responseMimeType:"application/json",maxOutputTokens:16000,thinkingConfig:{thinkingLevel:"HIGH"}}
+        model:env.SPLAK_GROQ_SYNTRA_MODEL||"llama-3.3-70b-versatile",
+        messages:[
+          {role:"system",content:SYSTEM_PROMPT},
+          {role:"user",content:"RECENT CHAT CONTEXT:\\n"+context.map(m=>m.role.toUpperCase()+": "+m.content).join("\\n")+"\\n\\nCURRENT REQUEST TYPE: "+kind+"\\nUSER REQUEST:\\n"+body.task.trim()+"\\nReturn the required JSON object only."}
+        ],
+        response_format:{type:"json_object"},
+        max_completion_tokens:16000,
+        temperature:0.2
       }),
       signal:request.signal
-    });
-    const result = await upstream.json().catch(()=>({}));
+    });    const result = await upstream.json().catch(()=>({}));
     if (!upstream.ok) return providerError(upstream,result);
-    const raw = (result?.candidates?.[0]?.content?.parts||[]).filter(part=>typeof part.text==="string").map(part=>part.text).join("");
+    const raw = result?.choices?.[0]?.message?.content||"";
     if (typeof raw !== "string" || !raw.trim()) return json({error:"پاسخ خالی دریافت شد؛ دوباره تلاش کن."},502);
     let parsed;
     try { parsed=JSON.parse(raw); } catch { return json({error:"پاسخ تولیدشده قالب معتبری نداشت؛ درخواست را کوتاه‌تر و دقیق‌تر کن."},502); }
@@ -58,7 +62,7 @@ export async function onRequestPost({ request, env }) {
       .map(f=>({name:f.name.split(/[\\\\/]/).pop().replace(/[^a-zA-Z0-9._-]/g,"_").slice(0,90)||"output.txt",content:f.content}));
     return json({summary:typeof parsed.summary==="string"?parsed.summary:"فایل‌ها آماده شدند.",files});
   } catch (error) {
-    console.error("Syntra Gemini request failed",error);
+    console.error("Syntra Groq request failed",error);
     return json({error:"ارتباط با سرویس هوش مصنوعی برقرار نشد. دوباره تلاش کن."},502);
   }
 }
