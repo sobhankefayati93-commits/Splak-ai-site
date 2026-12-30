@@ -1,5 +1,5 @@
 const EN_VOICES=new Set(["autumn","diana","hannah","austin","daniel","troy"]);
-const AR_VOICES=new Set(["fahad","sultan","lulwa","noura"]);
+const AR_VOICES=new Set(["abdullah","fahad","sultan","lulwa","noura","aisha"]);
 export async function onRequestPost({request,env}){
   try{
     const apiKey=env.GROQ_API_KEY;
@@ -8,7 +8,7 @@ export async function onRequestPost({request,env}){
     const text=typeof body.text==="string"?body.text.trim():"";
     const language=body.language;
     const voice=String(body.voice||"").toLowerCase();
-    if(!text||text.length>2000)return Response.json({error:"متن باید بین ۱ تا ۲۰۰۰ نویسه باشد."},{status:400});
+    if(!text||text.length>200)return Response.json({error:"متن باید بین ۱ تا ۲۰۰ نویسه باشد."},{status:400});
     if(language==="en"&&!EN_VOICES.has(voice))return Response.json({error:"صدای انگلیسی انتخاب‌شده معتبر نیست."},{status:400});
     if(language==="ar"&&!AR_VOICES.has(voice))return Response.json({error:"صدای عربی انتخاب‌شده معتبر نیست."},{status:400});
     if(!["en","ar"].includes(language))return Response.json({error:"Groq Orpheus در حال حاضر برای انگلیسی و عربی سعودی فعال است؛ فارسی از صدای داخلی دستگاه استفاده می‌کند."},{status:415});
