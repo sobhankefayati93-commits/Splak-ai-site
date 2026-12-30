@@ -171,7 +171,7 @@ export async function onRequestPost({request,env}) {
         question:latestUser,
         groqKey,
         tavilyKey,
-        model:env.SPLAK_GROQ_SEARCH_MODEL||"openai/gpt-oss-120b",
+        model:env.SPLAK_GROQ_SEARCH_MODEL||"openai/gpt-oss-20b",
         today:localToday,
         timeZone:userTimeZone,
         signal:request.signal
