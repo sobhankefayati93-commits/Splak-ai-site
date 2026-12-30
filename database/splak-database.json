@@ -1,6 +1,6 @@
 {
   "database_name": "Splak Independent Knowledge Database",
-  "database_version": "0.2.0",
+  "database_version": "0.3.0",
   "created_at": "2026-12-30",
   "updated_at": "2026-12-30",
   "language": "fa",
@@ -12,8 +12,22 @@
     "target_label": "1B",
     "target_parameter_count": 1000000000,
     "unit": "parameters",
-    "status": "planned_not_created",
-    "important_note": "۱ میلیارد پارامتر واقعی، یک میلیارد وزن عددیِ آموخته‌شده در فرایند آموزش مدل هستند. نوشتن عدد 1000000000 یا ساختن یک فایل JSON با یک میلیارد مقدار تصادفی، مدل ۱B ایجاد نمی‌کند. وزن‌های واقعی باید با معماری مشخص و فرایند آموزش به‌دست بیایند و معمولاً در فایل‌های باینری وزن مدل ذخیره می‌شوند. این فایل فقط مشخصات و دانش متنی را نگه می‌دارد."
+    "status": "storage_layout_defined_not_materialized",
+    "important_note": "۱ میلیارد پارامتر واقعی، یک میلیارد وزن عددیِ آموخته‌شده در فرایند آموزش مدل هستند. نوشتن عدد 1000000000 یا ساختن یک فایل JSON با یک میلیارد مقدار تصادفی، مدل ۱B ایجاد نمی‌کند. وزن‌های واقعی باید با معماری مشخص و فرایند آموزش به‌دست بیایند و معمولاً در فایل‌های باینری وزن مدل ذخیره می‌شوند. این فایل فقط مشخصات و دانش متنی را نگه می‌دارد.",
+    "storage_layout": {
+      "format": "compact_json_manifest",
+      "representation": "index_range",
+      "first_parameter_index": 0,
+      "parameter_count": 1000000000,
+      "last_parameter_index_inclusive": 999999999,
+      "actual_parameter_values_stored": 0,
+      "materialized_shards": 0,
+      "proposed_shard_count": 1000,
+      "proposed_values_per_shard": 1000000,
+      "proposed_shard_naming": "weights/part-0000.bin ... weights/part-0999.bin",
+      "value_type_when_trained": "float16_or_bfloat16",
+      "note_fa": "این بخش یک میلیارد جایگاه پارامتر را به‌صورت فشرده در JSON تعریف می‌کند؛ یک میلیارد وزن عددی واقعی در این فایل ذخیره نشده است. وزن‌ها باید پس از تعریف معماری و آموزش واقعی مدل تولید شوند. برای جلوگیری از فایل JSON چندین گیگابایتی، وزن‌های آینده باید در قطعه‌های باینری جداگانه ذخیره شوند."
+    }
   },
   "knowledge": [
     {
@@ -165,5 +179,24 @@
     "داده‌های تکراری باید با شناسه یا سؤال مشابه شناسایی شوند.",
     "اطلاعات نامطمئن نباید به‌عنوان حقیقت تأییدشده علامت‌گذاری شوند.",
     "این پوشه و فایل نباید به فایل‌های اجرایی سایت یا مسیرهای API متصل شوند، مگر با درخواست و تأیید جداگانهٔ مدیر."
-  ]
+  ],
+  "parameter_storage_manifest": {
+    "description_fa": "مانیفست فشردهٔ فضای یک میلیارد پارامتر؛ این مانیفست جایگزین وزن‌های آموزش‌دیده نیست.",
+    "total_slots": 1000000000,
+    "index_encoding": {
+      "start": 0,
+      "count": 1000000000,
+      "end_inclusive": 999999999
+    },
+    "stored_values": 0,
+    "generated_random_values": 0,
+    "trained_values": 0,
+    "shards": {
+      "planned_count": 1000,
+      "planned_capacity_per_shard": 1000000,
+      "created_count": 0,
+      "files_created": []
+    },
+    "connected_to_splak": false
+  }
 }
