@@ -211,9 +211,9 @@ TITLE MODE: Generate a concise, informative conversation title based on the full
     if(!generated.ok)return generated.response;
     const reply=generated.reply;
     const polishedReply=imageParts.length||!illustrativeImages?reply.trim():await addCommonsImage(reply.trim());
-    return json({text:polishedReply,model:generated.model,provider:"groq",generatedAt:new Date().toISOString()});
+    return json({text:polishedReply,model:generated.model,provider:"splak",generatedAt:new Date().toISOString()});
   }catch(error){
     console.error("Groq request failed",error);
-    return json({error:"ارتباط با Groq برقرار نشد. کمی بعد دوباره تلاش کن."},502);
+    return json({error:"ارتباط با سرویس هوش مصنوعی Splak برقرار نشد. کمی بعد دوباره تلاش کن."},502);
   }
 }
