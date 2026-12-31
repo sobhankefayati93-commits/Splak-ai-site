@@ -95,14 +95,14 @@ async function requestGroq({apiKey,messages,systemInstruction,maxOutputTokens,si
   const result=await upstream.json().catch(()=>({}));
   if(!upstream.ok)return {ok:false,response:providerError(upstream,result)};
   const reply=String(result?.choices?.[0]?.message?.content||"").trim();
-  if(!reply)return {ok:false,response:json({error:"Groq پاسخ متنی معتبری برنگرداند.",code:"EMPTY_GROQ_RESPONSE"},502)};
+  if(!reply)return {ok:false,response:json({error:"پاسخ متنی معتبری دریافت نشد.",code:"EMPTY_GROQ_RESPONSE"},502)};
   return {ok:true,reply,model:result.model||model};
 }
 const TEXT_EXTENSIONS = new Set(["txt","md","json","js","ts","jsx","tsx","py","html","css","csv","xml","yaml","yml","sql","log","sh","java","c","h","cpp","hpp","go","rs","php"]);
 
 export async function onRequestPost({request,env}) {
   const groqKey = env.GROQ_API_KEY;
-  if(!groqKey) return json({error:"کلید Groq در Secrets کلودفلر ثبت نشده است.",code:"GROQ_NOT_CONFIGURED"},503);
+  if(!groqKey) return json({error:"اتصال هوش مصنوعی Splak هنوز در تنظیمات سرور کامل نشده است.",code:"GROQ_NOT_CONFIGURED"},503);
 
   let form;
   try { form=await request.formData(); } catch { return json({error:"درخواست ارسالی معتبر نیست."},400); }
