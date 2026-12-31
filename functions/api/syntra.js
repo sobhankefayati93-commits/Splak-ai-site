@@ -30,7 +30,7 @@ export async function onRequestPost({ request, env }) {
     return json({error:"ساخت فایل با مشکل روبه‌رو شد. کمی بعد دوباره تلاش کن.",code:"PROVIDER_ERROR"},502);
   }
   const apiKey = env.GROQ_API_KEY;
-  if (!apiKey) return json({error:"کلید Groq در Secrets کلودفلر ثبت نشده است.",code:"GROQ_NOT_CONFIGURED"},503);
+  if (!apiKey) return json({error:"اتصال هوش مصنوعی Splak هنوز در تنظیمات سرور کامل نشده است.",code:"GROQ_NOT_CONFIGURED"},503);
   let body;
   try { body = await request.json(); } catch { return json({error:"درخواست نامعتبر است."},400); }
   if (typeof body.task !== "string" || !body.task.trim() || body.task.length > 12000) return json({error:"توضیح پروژه خالی یا بیش از حد طولانی است."},400);
