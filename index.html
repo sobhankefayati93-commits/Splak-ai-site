@@ -39,7 +39,8 @@
         if(!("DecompressionStream"in window))throw new Error("مرورگر از بارگذاری فشرده پشتیبانی نمی‌کند؛ مرورگر را به‌روزرسانی کن.");
         const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
         let html=await new Response(stream).text();
-        html=html.replaceAll("llama-3.3-70b-versatile","openai/gpt-oss-120b");\n        html=html.replace(/Groq|گراک|گروک/gi,"Splak");
+        html=html.replaceAll("llama-3.3-70b-versatile","openai/gpt-oss-120b");
+        html=html.replace(/Groq|گراک|گروک/gi,"Splak");
         html=html.replace("function contactSupport(){location.href='mailto:support@splak.ai?subject='+encodeURIComponent('Splak support request')}","function contactSupport(){showInfo('تماس با پشتیبانی','نشانی رسمی پشتیبانی هنوز تعریف نشده است.')}");
         html=html.replace("const tog=e.target.closest('.tog');if(tog&&!tog.dataset.export){const key=tog.closest('.trow')?.querySelector('h4')?.textContent||'setting';","const tog=e.target.closest('.tog');if(tog&&!tog.dataset.export){const row=tog.closest('.trow');if(row?.innerText.includes('ورود دو مرحله‌ای')){tog.classList.remove('on');showInfo('ورود دو مرحله‌ای','احراز هویت دومرحله‌ای هنوز به سرور متصل نیست و فعال نشد.');return}const key=row?.querySelector('h4')?.textContent||'setting';");
         html=html.replace('maxlength="2000"','maxlength="200"');
