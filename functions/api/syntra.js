@@ -41,7 +41,7 @@ export async function onRequestPost({ request, env }) {
       method:"POST",
       headers:{"Authorization":"Bearer "+apiKey,"Content-Type":"application/json"},
       body:JSON.stringify({
-        model:env.SPLAK_GROQ_SYNTRA_MODEL||"openai/gpt-oss-120b",
+        model:"openai/gpt-oss-120b",
         messages:[
           {role:"system",content:SYSTEM_PROMPT},
           {role:"user",content:"RECENT CHAT CONTEXT:\\n"+context.map(m=>m.role.toUpperCase()+": "+m.content).join("\\n")+"\\n\\nCURRENT REQUEST TYPE: "+kind+"\\nUSER REQUEST:\\n"+body.task.trim()+"\\nReturn the required JSON object only."}
