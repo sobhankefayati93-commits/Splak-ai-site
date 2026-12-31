@@ -8,7 +8,7 @@ export async function onRequestPost({request,env}){
   if(!(file instanceof File))return json({error:"فایل صوتی ارسال نشده است."},400);
   if(file.size<1||file.size>24*1024*1024)return json({error:"حجم فایل صوتی باید کمتر از ۲۴ مگابایت باشد."},413);
   const mimeType=file.type||"audio/webm";
-  if(!/^audio\\//i.test(mimeType)&&mimeType!=="video/mp4")return json({error:"قالب فایل صوتی معتبر نیست."},415);
+  if(!/^audio\//i.test(mimeType)&&mimeType!=="video/mp4")return json({error:"قالب فایل صوتی معتبر نیست."},415);
   try{
     const body=new FormData();
     body.append("file",file,file.name||"splak-voice.webm");
